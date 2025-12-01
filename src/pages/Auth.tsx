@@ -1,0 +1,116 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Heart } from "lucide-react";
+
+const Auth = () => {
+  const [isSignUp, setIsSignUp] = useState(false);
+  const navigate = useNavigate();
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // For demo purposes, navigate directly to discover
+    navigate("/discover");
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 relative overflow-hidden">
+      {/* Background gradient */}
+      <div className="absolute inset-0 gradient-hero opacity-5 blur-3xl"></div>
+
+      <div className="w-full max-w-md z-10 animate-fade-in">
+        {/* Logo */}
+        <div className="flex flex-col items-center mb-12">
+          <div className="relative mb-4">
+            <Heart className="w-20 h-20 text-primary fill-primary animate-pulse-glow" />
+          </div>
+          <h1 className="text-4xl font-bold text-gradient">PetMatch</h1>
+          <p className="text-muted-foreground mt-2">Find your pet's perfect companion</p>
+        </div>
+
+        {/* Auth form */}
+        <div className="bg-card rounded-3xl p-8 card-elevated">
+          <h2 className="text-2xl font-bold mb-6 text-center">
+            {isSignUp ? "Create Account" : "Welcome Back"}
+          </h2>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <Input
+                type="email"
+                placeholder="Email"
+                className="bg-background border-border rounded-xl py-6"
+                required
+              />
+            </div>
+
+            <div>
+              <Input
+                type="password"
+                placeholder="Password"
+                className="bg-background border-border rounded-xl py-6"
+                required
+              />
+            </div>
+
+            {isSignUp && (
+              <div>
+                <Input
+                  type="password"
+                  placeholder="Confirm Password"
+                  className="bg-background border-border rounded-xl py-6"
+                  required
+                />
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              className="w-full gradient-primary text-white font-semibold py-6 rounded-xl glow-effect hover:scale-105 transition-transform"
+            >
+              {isSignUp ? "Sign Up" : "Sign In"}
+            </Button>
+          </form>
+
+          <div className="mt-6">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-border"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-4 bg-card text-muted-foreground">Or continue with</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 mt-6">
+              {["Google", "Facebook", "Apple"].map((provider) => (
+                <Button
+                  key={provider}
+                  variant="outline"
+                  className="border-border hover:border-primary transition-colors rounded-xl py-6"
+                  onClick={() => navigate("/discover")}
+                >
+                  {provider}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-6 text-center">
+            <button
+              onClick={() => setIsSignUp(!isSignUp)}
+              className="text-primary hover:text-primary-glow transition-colors"
+            >
+              {isSignUp
+                ? "Already have an account? Sign In"
+                : "Don't have an account? Sign Up"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Auth;
