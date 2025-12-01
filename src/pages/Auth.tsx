@@ -36,6 +36,17 @@ const Auth = () => {
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {isSignUp && (
+              <div>
+                <Input
+                  type="text"
+                  placeholder="Nome"
+                  className="bg-background border-border rounded-xl py-6"
+                  required
+                />
+              </div>
+            )}
+
             <div>
               <Input
                 type="email"
