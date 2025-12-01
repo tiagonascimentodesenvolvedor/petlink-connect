@@ -46,8 +46,8 @@ const Discover = () => {
 
   const currentPet = mockPets[currentIndex];
 
-  const handleSwipe = (direction: "left" | "right" | "super") => {
-    if (direction === "right" || direction === "super") {
+  const handleSwipe = (direction: "left" | "right" | "up") => {
+    if (direction === "right" || direction === "up") {
       // Simulate match on every like for demo
       setShowMatch(true);
       setTimeout(() => {
@@ -82,7 +82,7 @@ const Discover = () => {
       {/* Pet Cards */}
       <div className="flex justify-center px-4 mt-8">
         <div className="w-full max-w-md">
-          <PetCard pet={currentPet} />
+          <PetCard pet={currentPet} onSwipe={handleSwipe} />
         </div>
       </div>
 
@@ -109,7 +109,7 @@ const Discover = () => {
           size="lg"
           variant="outline"
           className="w-16 h-16 rounded-full border-2 border-accent hover:bg-accent hover:text-white transition-all"
-          onClick={() => handleSwipe("super")}
+          onClick={() => handleSwipe("up")}
         >
           <Star className="w-8 h-8" />
         </Button>
