@@ -1,0 +1,152 @@
+import { useState } from "react";
+import { Heart, X, Star, MessageCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
+import PetCard from "@/components/PetCard";
+import BottomNav from "@/components/BottomNav";
+
+// Mock pet data
+const mockPets = [
+  {
+    id: 1,
+    name: "Luna",
+    age: 2,
+    breed: "Golden Retriever",
+    owner: "Sarah",
+    images: ["https://images.unsplash.com/photo-1633722715463-d30f4f325e24?w=800&q=80"],
+    interests: ["Playing", "Swimming", "Treats"],
+    distance: "2 km away",
+  },
+  {
+    id: 2,
+    name: "Max",
+    age: 3,
+    breed: "Husky",
+    owner: "John",
+    images: ["https://images.unsplash.com/photo-1568572933382-74d440642117?w=800&q=80"],
+    interests: ["Running", "Snow", "Adventure"],
+    distance: "5 km away",
+  },
+  {
+    id: 3,
+    name: "Bella",
+    age: 1,
+    breed: "French Bulldog",
+    owner: "Emma",
+    images: ["https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=800&q=80"],
+    interests: ["Cuddles", "Naps", "Food"],
+    distance: "1 km away",
+  },
+];
+
+const Discover = () => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [showMatch, setShowMatch] = useState(false);
+  const navigate = useNavigate();
+
+  const currentPet = mockPets[currentIndex];
+
+  const handleSwipe = (direction: "left" | "right" | "super") => {
+    if (direction === "right" || direction === "super") {
+      // Simulate match on every like for demo
+      setShowMatch(true);
+      setTimeout(() => {
+        setShowMatch(false);
+        nextCard();
+      }, 2000);
+    } else {
+      nextCard();
+    }
+  };
+
+  const nextCard = () => {
+    if (currentIndex < mockPets.length - 1) {
+      setCurrentIndex(currentIndex + 1);
+    } else {
+      setCurrentIndex(0); // Loop back for demo
+    }
+  };
+
+  if (!currentPet) return null;
+
+  return (
+    <div className="min-h-screen bg-background pb-20">
+      {/* Header */}
+      <div className="flex items-center justify-between p-6">
+        <h1 className="text-3xl font-bold text-gradient">PetMatch</h1>
+        <Button variant="ghost" size="icon" className="rounded-full">
+          <div className="w-10 h-10 rounded-full bg-gradient-primary"></div>
+        </Button>
+      </div>
+
+      {/* Pet Cards */}
+      <div className="flex justify-center px-4 mt-8">
+        <div className="w-full max-w-md">
+          <PetCard pet={currentPet} />
+        </div>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="flex justify-center items-center gap-6 mt-8 px-4">
+        <Button
+          size="lg"
+          variant="outline"
+          className="w-16 h-16 rounded-full border-2 border-destructive hover:bg-destructive hover:text-white transition-all"
+          onClick={() => handleSwipe("left")}
+        >
+          <X className="w-8 h-8" />
+        </Button>
+
+        <Button
+          size="lg"
+          className="w-20 h-20 rounded-full gradient-primary glow-effect hover:scale-110 transition-all"
+          onClick={() => handleSwipe("right")}
+        >
+          <Heart className="w-10 h-10 fill-white" />
+        </Button>
+
+        <Button
+          size="lg"
+          variant="outline"
+          className="w-16 h-16 rounded-full border-2 border-accent hover:bg-accent hover:text-white transition-all"
+          onClick={() => handleSwipe("super")}
+        >
+          <Star className="w-8 h-8" />
+        </Button>
+      </div>
+
+      {/* Match Modal */}
+      {showMatch && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in">
+          <div className="text-center animate-scale-in">
+            <div className="text-8xl mb-4 animate-pulse-glow">💕</div>
+            <h2 className="text-5xl font-bold text-gradient mb-4">It's a Match!</h2>
+            <p className="text-muted-foreground mb-8">
+              You and {currentPet.name} liked each other
+            </p>
+            <div className="flex gap-4 justify-center">
+              <Button
+                variant="outline"
+                className="rounded-full px-8"
+                onClick={() => setShowMatch(false)}
+              >
+                Keep Swiping
+              </Button>
+              <Button
+                className="gradient-primary rounded-full px-8"
+                onClick={() => navigate("/messages")}
+              >
+                <MessageCircle className="w-4 h-4 mr-2" />
+                Send Message
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <BottomNav />
+    </div>
+  );
+};
+
+export default Discover;
