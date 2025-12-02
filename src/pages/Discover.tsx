@@ -156,8 +156,53 @@ const Discover = () => {
       {/* Match Modal */}
       {showMatch && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in">
-          <div className="text-center animate-scale-in">
-            <div className="text-8xl mb-4 animate-pulse-glow">💕</div>
+          <div className="text-center animate-scale-in relative">
+            {/* Floating Hearts */}
+            <div className="absolute inset-0 pointer-events-none overflow-visible">
+              {[...Array(12)].map((_, i) => (
+                <Heart
+                  key={i}
+                  className="absolute text-accent fill-accent animate-float-heart"
+                  style={{
+                    left: `${Math.random() * 100}%`,
+                    top: `${Math.random() * 100}%`,
+                    animationDelay: `${i * 0.2}s`,
+                    animationDuration: `${2 + Math.random() * 2}s`,
+                    fontSize: `${16 + Math.random() * 16}px`,
+                    opacity: 0.8,
+                  }}
+                  size={16 + Math.random() * 16}
+                />
+              ))}
+            </div>
+
+            {/* Pet Photos */}
+            <div className="flex justify-center items-center gap-4 mb-6 relative">
+              <div className="relative">
+                <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-primary glow-effect animate-pulse">
+                  <img 
+                    src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=200&q=80" 
+                    alt="Your pet"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <Heart className="absolute -bottom-1 -right-1 w-8 h-8 text-accent fill-accent animate-bounce" />
+              </div>
+              
+              <div className="text-4xl animate-pulse">💕</div>
+              
+              <div className="relative">
+                <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-accent glow-effect animate-pulse">
+                  <img 
+                    src={currentPet.images[0]} 
+                    alt={currentPet.name}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <Heart className="absolute -bottom-1 -left-1 w-8 h-8 text-primary fill-primary animate-bounce" style={{ animationDelay: '0.2s' }} />
+              </div>
+            </div>
+
             <h2 className="text-5xl font-bold text-gradient mb-4">It's a Match!</h2>
             <p className="text-muted-foreground mb-8">
               You and {currentPet.name} liked each other
