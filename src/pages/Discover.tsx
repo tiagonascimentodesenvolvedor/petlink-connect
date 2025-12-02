@@ -46,7 +46,18 @@ const Discover = () => {
 
   const currentPet = mockPets[currentIndex];
 
+  const playMatchSound = () => {
+    const audio = new Audio('/sounds/match-celebration.mp3');
+    audio.volume = 0.5;
+    audio.play().catch(() => {
+      // Audio play failed, likely due to autoplay policy
+    });
+  };
+
   const fireConfetti = () => {
+    // Play celebration sound
+    playMatchSound();
+    
     // Burst from left
     confetti({
       particleCount: 100,
