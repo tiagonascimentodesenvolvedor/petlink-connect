@@ -16,15 +16,17 @@ interface Pet {
 interface PetCardProps {
   pet: Pet;
   onSwipe: (direction: "left" | "right" | "up") => void;
+  isActive?: boolean;
 }
 
-const PetCard = ({ pet, onSwipe }: PetCardProps) => {
+const PetCard = ({ pet, onSwipe, isActive = true }: PetCardProps) => {
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handleDragStart = (clientX: number, clientY: number) => {
+    if (!isActive) return;
     setIsDragging(true);
     setDragStart({ x: clientX, y: clientY });
   };
