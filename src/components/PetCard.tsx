@@ -23,10 +23,11 @@ const PetCard = ({ pet, onSwipe, isActive = true }: PetCardProps) => {
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
+  const [exitAnimation, setExitAnimation] = useState<{ x: number; y: number; rotation: number } | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handleDragStart = (clientX: number, clientY: number) => {
-    if (!isActive) return;
+    if (!isActive || exitAnimation) return;
     setIsDragging(true);
     setDragStart({ x: clientX, y: clientY });
   };
@@ -39,6 +40,23 @@ const PetCard = ({ pet, onSwipe, isActive = true }: PetCardProps) => {
     setDragOffset({ x: deltaX, y: deltaY });
   };
 
+  const triggerExit = (direction: "left" | "right" | "up") => {
+    const exitTargets = {
+      left: { x: -window.innerWidth, y: 0, rotation: -30 },
+      right: { x: window.innerWidth, y: 0, rotation: 30 },
+      up: { x: 0, y: -window.innerHeight, rotation: 0 },
+    };
+    
+    setExitAnimation(exitTargets[direction]);
+    setIsDragging(false);
+    
+    setTimeout(() => {
+      onSwipe(direction);
+      setExitAnimation(null);
+      setDragOffset({ x: 0, y: 0 });
+    }, 400);
+  };
+
   const handleDragEnd = () => {
     if (!isDragging) return;
     
@@ -47,23 +65,33 @@ const PetCard = ({ pet, onSwipe, isActive = true }: PetCardProps) => {
     
     // Superlike (up)
     if (y < -threshold && Math.abs(x) < threshold) {
-      onSwipe("up");
+      triggerExit("up");
     }
     // Like (right)
     else if (x > threshold && Math.abs(y) < threshold) {
-      onSwipe("right");
+      triggerExit("right");
     }
     // Dislike (left)
     else if (x < -threshold && Math.abs(y) < threshold) {
-      onSwipe("left");
+      triggerExit("left");
     }
-    
-    setIsDragging(false);
-    setDragOffset({ x: 0, y: 0 });
+    else {
+      setIsDragging(false);
+      setDragOffset({ x: 0, y: 0 });
+    }
   };
 
-  const rotation = dragOffset.x * 0.1;
-  const opacity = 1 - Math.abs(dragOffset.x) / 300;
+  // Allow button-triggered swipes from parent
+  const handleButtonSwipe = (direction: "left" | "right" | "up") => {
+    if (!exitAnimation) {
+      triggerExit(direction);
+    }
+  };
+
+  const currentX = exitAnimation ? exitAnimation.x : dragOffset.x;
+  const currentY = exitAnimation ? exitAnimation.y : dragOffset.y;
+  const rotation = exitAnimation ? exitAnimation.rotation : dragOffset.x * 0.1;
+  const opacity = exitAnimation ? 0 : (isDragging ? 1 - Math.abs(dragOffset.x) / 300 : 1);
 
   const showLikeIndicator = dragOffset.x > 50;
   const showDislikeIndicator = dragOffset.x < -50;
@@ -71,11 +99,11 @@ const PetCard = ({ pet, onSwipe, isActive = true }: PetCardProps) => {
   return (
     <div 
       ref={cardRef}
-      className="relative w-full aspect-[3/4] rounded-3xl overflow-hidden card-elevated animate-scale-in cursor-grab active:cursor-grabbing touch-none"
+      className="relative w-full aspect-[3/4] rounded-3xl overflow-hidden card-elevated cursor-grab active:cursor-grabbing touch-none"
       style={{
-        transform: `translate(${dragOffset.x}px, ${dragOffset.y}px) rotate(${rotation}deg)`,
-        opacity: isDragging ? opacity : 1,
-        transition: isDragging ? 'none' : 'transform 0.3s ease-out, opacity 0.3s ease-out',
+        transform: `translate(${currentX}px, ${currentY}px) rotate(${rotation}deg)`,
+        opacity: opacity,
+        transition: isDragging ? 'none' : 'transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.4s ease-out',
       }}
       onMouseDown={(e) => handleDragStart(e.clientX, e.clientY)}
       onMouseMove={(e) => handleDragMove(e.clientX, e.clientY)}
