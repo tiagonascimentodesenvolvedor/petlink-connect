@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Heart, X, Star, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import confetti from "canvas-confetti";
 import PetCard from "@/components/PetCard";
 import BottomNav from "@/components/BottomNav";
-
 // Mock pet data
 const mockPets = [
   {
@@ -46,14 +46,41 @@ const Discover = () => {
 
   const currentPet = mockPets[currentIndex];
 
+  const fireConfetti = () => {
+    // Burst from left
+    confetti({
+      particleCount: 100,
+      spread: 70,
+      origin: { x: 0.1, y: 0.6 },
+      colors: ['#8b5cf6', '#ec4899', '#f472b6', '#c084fc', '#e879f9'],
+    });
+    // Burst from right
+    confetti({
+      particleCount: 100,
+      spread: 70,
+      origin: { x: 0.9, y: 0.6 },
+      colors: ['#8b5cf6', '#ec4899', '#f472b6', '#c084fc', '#e879f9'],
+    });
+    // Center burst
+    setTimeout(() => {
+      confetti({
+        particleCount: 150,
+        spread: 100,
+        origin: { x: 0.5, y: 0.5 },
+        colors: ['#8b5cf6', '#ec4899', '#f472b6', '#c084fc', '#e879f9'],
+      });
+    }, 200);
+  };
+
   const handleSwipe = (direction: "left" | "right" | "up") => {
     if (direction === "right" || direction === "up") {
       // Simulate match on every like for demo
       setShowMatch(true);
+      fireConfetti();
       setTimeout(() => {
         setShowMatch(false);
         nextCard();
-      }, 2000);
+      }, 3000);
     } else {
       nextCard();
     }
