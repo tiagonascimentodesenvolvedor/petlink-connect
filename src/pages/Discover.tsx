@@ -117,10 +117,35 @@ const Discover = () => {
         </Button>
       </div>
 
-      {/* Pet Cards */}
+      {/* Pet Cards Stack */}
       <div className="flex justify-center px-4 mt-8">
-        <div className="w-full max-w-md">
-          <PetCard pet={currentPet} onSwipe={handleSwipe} />
+        <div className="w-full max-w-md relative" style={{ height: '500px' }}>
+          {/* Render up to 3 cards in stack (reversed so current is on top) */}
+          {mockPets
+            .slice(currentIndex, currentIndex + 3)
+            .reverse()
+            .map((pet, index, arr) => {
+              const stackIndex = arr.length - 1 - index;
+              const isTopCard = stackIndex === 0;
+              
+              return (
+                <div
+                  key={pet.id}
+                  className="absolute inset-0 transition-all duration-300 ease-out"
+                  style={{
+                    transform: `scale(${1 - stackIndex * 0.05}) translateY(${stackIndex * 12}px)`,
+                    zIndex: arr.length - stackIndex,
+                    opacity: 1 - stackIndex * 0.15,
+                  }}
+                >
+                  <PetCard 
+                    pet={pet} 
+                    onSwipe={handleSwipe} 
+                    isActive={isTopCard}
+                  />
+                </div>
+              );
+            })}
         </div>
       </div>
 
