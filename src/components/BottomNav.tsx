@@ -6,10 +6,10 @@ const BottomNav = () => {
   const location = useLocation();
 
   const navItems = [
-    { icon: Home, path: "/discover", label: "Discover" },
+    { icon: Home, path: "/discover", label: "Descobrir" },
     { icon: Heart, path: "/matches", label: "Matches" },
-    { icon: MessageCircle, path: "/messages", label: "Messages" },
-    { icon: User, path: "/profile", label: "Profile" },
+    { icon: MessageCircle, path: "/messages", label: "Mensagens" },
+    { icon: User, path: "/profile", label: "Perfil" },
   ];
 
   return (

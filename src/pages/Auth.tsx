@@ -26,13 +26,13 @@ const Auth = () => {
             <Heart className="w-16 h-16 sm:w-20 sm:h-20 text-primary fill-primary animate-pulse-glow" />
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold text-gradient">PetMatch</h1>
-          <p className="text-muted-foreground mt-2 text-sm sm:text-base text-center">Find your pet's perfect companion</p>
+          <p className="text-muted-foreground mt-2 text-sm sm:text-base text-center">Encontre o companheiro perfeito para seu pet</p>
         </div>
 
         {/* Auth form */}
         <div className="bg-card rounded-2xl sm:rounded-3xl p-6 sm:p-8 card-elevated">
           <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 text-center">
-            {isSignUp ? "Create Account" : "Welcome Back"}
+            {isSignUp ? "Criar Conta" : "Bem-vindo de Volta"}
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -50,7 +50,7 @@ const Auth = () => {
             <div>
               <Input
                 type="email"
-                placeholder="Email"
+                placeholder="E-mail"
                 className="bg-background border-border rounded-xl py-6"
                 required
               />
@@ -59,7 +59,7 @@ const Auth = () => {
             <div>
               <Input
                 type="password"
-                placeholder="Password"
+                placeholder="Senha"
                 className="bg-background border-border rounded-xl py-6"
                 required
               />
@@ -69,7 +69,7 @@ const Auth = () => {
               <div>
                 <Input
                   type="password"
-                  placeholder="Confirm Password"
+                  placeholder="Confirmar Senha"
                   className="bg-background border-border rounded-xl py-6"
                   required
                 />
@@ -80,7 +80,7 @@ const Auth = () => {
               type="submit"
               className="w-full gradient-primary text-white font-semibold py-6 rounded-xl glow-effect hover:scale-105 transition-transform"
             >
-              {isSignUp ? "Sign Up" : "Sign In"}
+              {isSignUp ? "Cadastrar" : "Entrar"}
             </Button>
           </form>
 
@@ -90,7 +90,7 @@ const Auth = () => {
                 <div className="w-full border-t border-border"></div>
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-4 bg-card text-muted-foreground">Or continue with</span>
+                <span className="px-4 bg-card text-muted-foreground">Ou continue com</span>
               </div>
             </div>
 
@@ -114,8 +114,8 @@ const Auth = () => {
               className="text-primary hover:text-primary-glow transition-colors"
             >
               {isSignUp
-                ? "Already have an account? Sign In"
-                : "Don't have an account? Sign Up"}
+                ? "Já tem uma conta? Entrar"
+                : "Não tem uma conta? Cadastre-se"}
             </button>
           </div>
         </div>
