@@ -202,7 +202,7 @@ const PetCard = ({ pet, onSwipe, isActive = true }: PetCardProps) => {
         <div className="flex items-center gap-2 mb-2 sm:mb-4 opacity-75">
           <MapPin className="w-3 h-3 sm:w-4 sm:h-4" />
           <span className="text-xs sm:text-sm">{pet.distance}</span>
-          <span className="text-xs sm:text-sm">• Owner: {pet.owner}</span>
+          <span className="text-sm">• Dono: {pet.owner}</span>
         </div>
 
         {/* Interests */}

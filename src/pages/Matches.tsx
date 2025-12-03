@@ -6,19 +6,19 @@ const mockMatches = [
     id: 1,
     name: "Luna",
     image: "https://images.unsplash.com/photo-1633722715463-d30f4f325e24?w=400&q=80",
-    matchDate: "Just now",
+    matchDate: "Agora mesmo",
   },
   {
     id: 2,
     name: "Max",
     image: "https://images.unsplash.com/photo-1568572933382-74d440642117?w=400&q=80",
-    matchDate: "2 hours ago",
+    matchDate: "2 horas atrás",
   },
   {
     id: 3,
     name: "Bella",
     image: "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=400&q=80",
-    matchDate: "Yesterday",
+    matchDate: "Ontem",
   },
 ];
 
@@ -32,7 +32,7 @@ const Matches = () => {
           <div>
             <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
               <Heart className="w-5 h-5 text-primary fill-primary" />
-              New Matches
+              Novos Matches
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
               {mockMatches.map((match) => (

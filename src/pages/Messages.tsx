@@ -6,16 +6,16 @@ const mockChats = [
     id: 1,
     name: "Luna",
     image: "https://images.unsplash.com/photo-1633722715463-d30f4f325e24?w=400&q=80",
-    lastMessage: "Let's meet at the park! 🐾",
-    time: "2m ago",
+    lastMessage: "Vamos nos encontrar no parque! 🐾",
+    time: "2min",
     unread: 2,
   },
   {
     id: 2,
     name: "Max",
     image: "https://images.unsplash.com/photo-1568572933382-74d440642117?w=400&q=80",
-    lastMessage: "My human would love to set up a playdate!",
-    time: "1h ago",
+    lastMessage: "Meu dono adoraria marcar um encontro!",
+    time: "1h",
     unread: 0,
   },
 ];
@@ -24,7 +24,7 @@ const Messages = () => {
   return (
     <div className="min-h-screen bg-background pb-24 sm:pb-20">
       <div className="p-4 sm:p-6 pt-safe">
-        <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 text-gradient">Messages</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 text-gradient">Mensagens</h1>
 
         <div className="space-y-4">
           {mockChats.map((chat) => (
@@ -60,9 +60,9 @@ const Messages = () => {
           {mockChats.length === 0 && (
             <div className="text-center py-16">
               <MessageCircle className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-50" />
-              <p className="text-muted-foreground">No messages yet</p>
+              <p className="text-muted-foreground">Nenhuma mensagem ainda</p>
               <p className="text-sm text-muted-foreground mt-2">
-                Start matching to begin conversations!
+                Comece a dar match para iniciar conversas!
               </p>
             </div>
           )}

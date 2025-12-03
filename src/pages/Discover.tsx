@@ -18,36 +18,36 @@ const mockPets = [
       "https://images.unsplash.com/photo-1552053831-71594a27632d?w=800&q=80",
       "https://images.unsplash.com/photo-1612774412771-005ed8e861d2?w=800&q=80",
     ],
-    interests: ["Playing", "Swimming", "Treats"],
-    distance: "2 km away",
+    interests: ["Brincar", "Nadar", "Petiscos"],
+    distance: "2 km de distância",
   },
   {
     id: 2,
     name: "Max",
     age: 3,
     breed: "Husky",
-    owner: "John",
+    owner: "João",
     images: [
       "https://images.unsplash.com/photo-1568572933382-74d440642117?w=800&q=80",
       "https://images.unsplash.com/photo-1605568427561-40dd23c2acea?w=800&q=80",
       "https://images.unsplash.com/photo-1590419690008-905895e8fe0d?w=800&q=80",
     ],
-    interests: ["Running", "Snow", "Adventure"],
-    distance: "5 km away",
+    interests: ["Correr", "Neve", "Aventura"],
+    distance: "5 km de distância",
   },
   {
     id: 3,
     name: "Bella",
     age: 1,
-    breed: "French Bulldog",
+    breed: "Buldogue Francês",
     owner: "Emma",
     images: [
       "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=800&q=80",
       "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=800&q=80",
       "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?w=800&q=80",
     ],
-    interests: ["Cuddles", "Naps", "Food"],
-    distance: "1 km away",
+    interests: ["Carinho", "Sonecas", "Comida"],
+    distance: "1 km de distância",
   },
 ];
 
@@ -240,9 +240,9 @@ const Discover = () => {
               </div>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-bold text-gradient mb-2 sm:mb-4">It's a Match!</h2>
+            <h2 className="text-3xl sm:text-5xl font-bold text-gradient mb-2 sm:mb-4">É um Match!</h2>
             <p className="text-muted-foreground mb-6 sm:mb-8 text-sm sm:text-base">
-              You and {currentPet.name} liked each other
+              Você e {currentPet.name} se curtiram
             </p>
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
               <Button
@@ -250,14 +250,14 @@ const Discover = () => {
                 className="rounded-full px-6 sm:px-8"
                 onClick={() => setShowMatch(false)}
               >
-                Keep Swiping
+                Continuar
               </Button>
               <Button
                 className="gradient-primary rounded-full px-6 sm:px-8"
                 onClick={() => navigate("/messages")}
               >
                 <MessageCircle className="w-4 h-4 mr-2" />
-                Send Message
+                Enviar Mensagem
               </Button>
             </div>
           </div>
