@@ -15,23 +15,23 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 relative overflow-hidden">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 sm:p-6 pt-safe pb-safe relative overflow-hidden">
       {/* Background gradient */}
       <div className="absolute inset-0 gradient-hero opacity-5 blur-3xl"></div>
 
       <div className="w-full max-w-md z-10 animate-fade-in">
         {/* Logo */}
-        <div className="flex flex-col items-center mb-12">
+        <div className="flex flex-col items-center mb-8 sm:mb-12">
           <div className="relative mb-4">
-            <Heart className="w-20 h-20 text-primary fill-primary animate-pulse-glow" />
+            <Heart className="w-16 h-16 sm:w-20 sm:h-20 text-primary fill-primary animate-pulse-glow" />
           </div>
-          <h1 className="text-4xl font-bold text-gradient">PetMatch</h1>
-          <p className="text-muted-foreground mt-2">Find your pet's perfect companion</p>
+          <h1 className="text-3xl sm:text-4xl font-bold text-gradient">PetMatch</h1>
+          <p className="text-muted-foreground mt-2 text-sm sm:text-base text-center">Find your pet's perfect companion</p>
         </div>
 
         {/* Auth form */}
-        <div className="bg-card rounded-3xl p-8 card-elevated">
-          <h2 className="text-2xl font-bold mb-6 text-center">
+        <div className="bg-card rounded-2xl sm:rounded-3xl p-6 sm:p-8 card-elevated">
+          <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 text-center">
             {isSignUp ? "Create Account" : "Welcome Back"}
           </h2>
 

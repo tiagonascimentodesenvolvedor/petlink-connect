@@ -5,19 +5,19 @@ import { Settings, Edit, MapPin } from "lucide-react";
 
 const Profile = () => {
   return (
-    <div className="min-h-screen bg-background pb-20">
-      <div className="p-6">
+    <div className="min-h-screen bg-background pb-24 sm:pb-20">
+      <div className="p-4 sm:p-6 pt-safe">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-3xl font-bold text-gradient">Profile</h1>
+        <div className="flex items-center justify-between mb-4 sm:mb-6">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gradient">Profile</h1>
           <Button variant="ghost" size="icon" className="rounded-full">
             <Settings className="w-6 h-6" />
           </Button>
         </div>
 
         {/* Profile Card */}
-        <div className="bg-card rounded-3xl overflow-hidden card-elevated mb-6 animate-scale-in">
-          <div className="relative h-64">
+        <div className="bg-card rounded-2xl sm:rounded-3xl overflow-hidden card-elevated mb-4 sm:mb-6 animate-scale-in">
+          <div className="relative h-48 sm:h-64">
             <img
               src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=800&q=80"
               alt="Profile"
@@ -32,9 +32,9 @@ const Profile = () => {
             </Button>
           </div>
 
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             <div className="flex items-baseline gap-2 mb-2">
-              <h2 className="text-3xl font-bold">Charlie</h2>
+              <h2 className="text-2xl sm:text-3xl font-bold">Charlie</h2>
               <span className="text-xl text-muted-foreground">3</span>
             </div>
 

@@ -22,9 +22,9 @@ const mockChats = [
 
 const Messages = () => {
   return (
-    <div className="min-h-screen bg-background pb-20">
-      <div className="p-6">
-        <h1 className="text-3xl font-bold mb-6 text-gradient">Messages</h1>
+    <div className="min-h-screen bg-background pb-24 sm:pb-20">
+      <div className="p-4 sm:p-6 pt-safe">
+        <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 text-gradient">Messages</h1>
 
         <div className="space-y-4">
           {mockChats.map((chat) => (
@@ -32,11 +32,11 @@ const Messages = () => {
               key={chat.id}
               className="flex items-center gap-4 p-4 bg-card rounded-2xl hover:bg-muted/50 transition-colors cursor-pointer animate-fade-in"
             >
-              <div className="relative">
+              <div className="relative flex-shrink-0">
                 <img
                   src={chat.image}
                   alt={chat.name}
-                  className="w-16 h-16 rounded-full object-cover"
+                  className="w-12 h-12 sm:w-16 sm:h-16 rounded-full object-cover"
                 />
                 {chat.unread > 0 && (
                   <div className="absolute -top-1 -right-1 w-6 h-6 bg-primary rounded-full flex items-center justify-center text-xs font-bold">

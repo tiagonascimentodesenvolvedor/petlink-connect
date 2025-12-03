@@ -50,7 +50,7 @@ const Onboarding = () => {
   const Icon = step.icon;
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-between p-6 overflow-hidden relative">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-between p-4 sm:p-6 pt-safe pb-safe overflow-hidden relative">
       {/* Animated background gradient */}
       <div className="absolute inset-0 gradient-hero opacity-10 blur-3xl"></div>
       
@@ -67,18 +67,18 @@ const Onboarding = () => {
 
       {/* Main content */}
       <div className="flex-1 flex flex-col items-center justify-center z-10 animate-fade-in">
-        <div className={`mb-12 animate-float ${step.color}`}>
+        <div className={`mb-8 sm:mb-12 animate-float ${step.color}`}>
           <div className="relative">
             <div className="absolute inset-0 blur-2xl opacity-50 rounded-full bg-primary"></div>
-            <Icon className="w-32 h-32 relative z-10" strokeWidth={1.5} />
+            <Icon className="w-24 h-24 sm:w-32 sm:h-32 relative z-10" strokeWidth={1.5} />
           </div>
         </div>
 
-        <h1 className="text-4xl font-bold text-center mb-4 text-gradient animate-slide-up">
+        <h1 className="text-3xl sm:text-4xl font-bold text-center mb-4 text-gradient animate-slide-up px-2">
           {step.title}
         </h1>
         
-        <p className="text-lg text-muted-foreground text-center max-w-sm animate-slide-up" style={{ animationDelay: "0.1s" }}>
+        <p className="text-base sm:text-lg text-muted-foreground text-center max-w-sm animate-slide-up px-4" style={{ animationDelay: "0.1s" }}>
           {step.description}
         </p>
       </div>
