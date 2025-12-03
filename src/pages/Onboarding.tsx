@@ -6,26 +6,26 @@ import { Heart, MessageCircle, MapPin, Sparkles } from "lucide-react";
 const onboardingSteps = [
   {
     icon: Heart,
-    title: "Find Your Pet's Perfect Match",
-    description: "It's easy to find a soul mate nearby & around you",
+    title: "Encontre o Par Perfeito do Seu Pet",
+    description: "É fácil encontrar um companheiro por perto",
     color: "text-primary",
   },
   {
     icon: MessageCircle,
-    title: "Connect & Share",
-    description: "You can share, chat, and video call with your match",
+    title: "Conecte-se e Compartilhe",
+    description: "Você pode compartilhar, conversar e fazer chamadas de vídeo",
     color: "text-accent",
   },
   {
     icon: MapPin,
-    title: "Discover Nearby Pets",
-    description: "Meet adorable pets in your area looking for friends",
+    title: "Descubra Pets por Perto",
+    description: "Conheça pets adoráveis na sua região procurando amigos",
     color: "text-primary-glow",
   },
   {
     icon: Sparkles,
-    title: "Start Your Journey",
-    description: "Don't wait anymore, find your soul mate right now!",
+    title: "Comece Sua Jornada",
+    description: "Não espere mais, encontre o par perfeito agora!",
     color: "text-accent",
   },
 ];
@@ -61,7 +61,7 @@ const Onboarding = () => {
           onClick={handleSkip}
           className="text-muted-foreground hover:text-foreground"
         >
-          Skip
+          Pular
         </Button>
       </div>
 
@@ -103,7 +103,7 @@ const Onboarding = () => {
           onClick={handleNext}
           className="w-full gradient-primary text-white font-semibold py-6 rounded-2xl glow-effect hover:scale-105 transition-transform"
         >
-          {currentStep === onboardingSteps.length - 1 ? "Get Started" : "Next"}
+          {currentStep === onboardingSteps.length - 1 ? "Começar" : "Próximo"}
         </Button>
       </div>
     </div>

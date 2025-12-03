@@ -31,7 +31,7 @@ const Profile = () => {
       <div className="p-4 sm:p-6 pt-safe">
         {/* Header */}
         <div className="flex items-center justify-between mb-4 sm:mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gradient">Profile</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gradient">Perfil</h1>
           <Button variant="ghost" size="icon" className="rounded-full">
             <Settings className="w-6 h-6" />
           </Button>
@@ -83,22 +83,22 @@ const Profile = () => {
 
             <div className="flex items-center gap-2 text-muted-foreground mb-6">
               <MapPin className="w-4 h-4" />
-              <span className="text-sm">San Francisco, CA</span>
+              <span className="text-sm">São Paulo, SP</span>
             </div>
 
             <div className="space-y-4">
               <div>
-                <h3 className="font-semibold mb-2">About</h3>
+                <h3 className="font-semibold mb-2">Sobre</h3>
                 <p className="text-muted-foreground">
-                  Friendly and energetic pup who loves making new friends! 
-                  Always up for adventures and belly rubs.
+                  Filhote amigável e cheio de energia que adora fazer novos amigos! 
+                  Sempre pronto para aventuras e carinho na barriga.
                 </p>
               </div>
 
               <div>
-                <h3 className="font-semibold mb-3">Interests</h3>
+                <h3 className="font-semibold mb-3">Interesses</h3>
                 <div className="flex flex-wrap gap-2">
-                  {["Playing", "Swimming", "Treats", "Fetch", "Hiking"].map((interest) => (
+                  {["Brincar", "Nadar", "Petiscos", "Buscar", "Caminhadas"].map((interest) => (
                     <Badge key={interest} variant="secondary" className="bg-muted">
                       {interest}
                     </Badge>
@@ -107,9 +107,9 @@ const Profile = () => {
               </div>
 
               <div>
-                <h3 className="font-semibold mb-2">Looking for</h3>
+                <h3 className="font-semibold mb-2">Procurando</h3>
                 <Badge className="gradient-primary text-white border-0">
-                  Playmates & Friends
+                  Amigos para Brincar
                 </Badge>
               </div>
             </div>
@@ -120,7 +120,7 @@ const Profile = () => {
         <div className="grid grid-cols-3 gap-4">
           {[
             { label: "Matches", value: "24" },
-            { label: "Likes", value: "156" },
+            { label: "Curtidas", value: "156" },
             { label: "Super Likes", value: "12" },
           ].map((stat) => (
             <div
