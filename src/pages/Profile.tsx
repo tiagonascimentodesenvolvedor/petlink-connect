@@ -1,9 +1,31 @@
+import { useState } from "react";
 import BottomNav from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Settings, Edit, MapPin } from "lucide-react";
 
+const profileImages = [
+  "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=800&q=80",
+  "https://images.unsplash.com/photo-1552053831-71594a27632d?w=800&q=80",
+  "https://images.unsplash.com/photo-1561037404-61cd46aa615b?w=800&q=80",
+  "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?w=800&q=80",
+];
+
 const Profile = () => {
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  const handleImageTap = (e: React.MouseEvent) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const tapX = e.clientX - rect.left;
+    const width = rect.width;
+    
+    if (tapX < width / 3) {
+      setCurrentImageIndex(prev => Math.max(0, prev - 1));
+    } else if (tapX > (width * 2) / 3) {
+      setCurrentImageIndex(prev => Math.min(profileImages.length - 1, prev + 1));
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background pb-24 sm:pb-20">
       <div className="p-4 sm:p-6 pt-safe">
@@ -17,16 +39,35 @@ const Profile = () => {
 
         {/* Profile Card */}
         <div className="bg-card rounded-2xl sm:rounded-3xl overflow-hidden card-elevated mb-4 sm:mb-6 animate-scale-in">
-          <div className="relative h-48 sm:h-64">
+          <div 
+            className="relative h-48 sm:h-64 cursor-pointer"
+            onClick={handleImageTap}
+          >
             <img
-              src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=800&q=80"
+              src={profileImages[currentImageIndex]}
               alt="Profile"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover transition-opacity duration-200"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+            
+            {/* Image Indicators */}
+            <div className="absolute top-3 left-0 right-0 flex justify-center gap-1.5 z-20 px-4">
+              {profileImages.map((_, index) => (
+                <div
+                  key={index}
+                  className={`h-1 flex-1 max-w-12 rounded-full transition-all duration-300 ${
+                    index === currentImageIndex
+                      ? "bg-white"
+                      : "bg-white/40"
+                  }`}
+                />
+              ))}
+            </div>
+            
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent pointer-events-none"></div>
             <Button
               size="icon"
-              className="absolute top-4 right-4 rounded-full bg-black/50 backdrop-blur-sm"
+              className="absolute top-4 right-4 rounded-full bg-black/50 backdrop-blur-sm z-30"
+              onClick={(e) => e.stopPropagation()}
             >
               <Edit className="w-4 h-4" />
             </Button>
