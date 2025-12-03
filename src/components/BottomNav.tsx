@@ -13,8 +13,8 @@ const BottomNav = () => {
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-40">
-      <div className="max-w-md mx-auto flex justify-around items-center py-4 px-6">
+    <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border z-40 pb-safe">
+      <div className="max-w-md mx-auto flex justify-around items-center py-3 sm:py-4 px-4 sm:px-6">
         {navItems.map(({ icon: Icon, path, label }) => {
           const isActive = location.pathname === path;
           return (

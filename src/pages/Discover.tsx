@@ -108,18 +108,18 @@ const Discover = () => {
   if (!currentPet) return null;
 
   return (
-    <div className="min-h-screen bg-background pb-20">
+    <div className="min-h-screen bg-background pb-24 sm:pb-20">
       {/* Header */}
-      <div className="flex items-center justify-between p-6">
-        <h1 className="text-3xl font-bold text-gradient">PetMatch</h1>
+      <div className="flex items-center justify-between p-4 sm:p-6 pt-safe">
+        <h1 className="text-2xl sm:text-3xl font-bold text-gradient">PetMatch</h1>
         <Button variant="ghost" size="icon" className="rounded-full">
           <div className="w-10 h-10 rounded-full bg-gradient-primary"></div>
         </Button>
       </div>
 
       {/* Pet Cards Stack */}
-      <div className="flex justify-center px-4 mt-8">
-        <div className="w-full max-w-md relative" style={{ height: '500px' }}>
+      <div className="flex justify-center px-4 sm:px-6 mt-4 sm:mt-8">
+        <div className="w-full max-w-sm sm:max-w-md relative h-[60vh] sm:h-[500px]">
           {/* Render up to 3 cards in stack (reversed so current is on top) */}
           {mockPets
             .slice(currentIndex, currentIndex + 3)
@@ -150,38 +150,38 @@ const Discover = () => {
       </div>
 
       {/* Action Buttons */}
-      <div className="flex justify-center items-center gap-6 mt-8 px-4">
+      <div className="flex justify-center items-center gap-4 sm:gap-6 mt-4 sm:mt-8 px-4">
         <Button
           size="lg"
           variant="outline"
-          className="w-16 h-16 rounded-full border-2 border-destructive hover:bg-destructive hover:text-white transition-all"
+          className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-destructive hover:bg-destructive hover:text-white transition-all"
           onClick={() => handleSwipe("left")}
         >
-          <X className="w-8 h-8" />
+          <X className="w-6 h-6 sm:w-8 sm:h-8" />
         </Button>
 
         <Button
           size="lg"
-          className="w-20 h-20 rounded-full gradient-primary glow-effect hover:scale-110 transition-all"
+          className="w-16 h-16 sm:w-20 sm:h-20 rounded-full gradient-primary glow-effect hover:scale-110 transition-all"
           onClick={() => handleSwipe("right")}
         >
-          <Heart className="w-10 h-10 fill-white" />
+          <Heart className="w-8 h-8 sm:w-10 sm:h-10 fill-white" />
         </Button>
 
         <Button
           size="lg"
           variant="outline"
-          className="w-16 h-16 rounded-full border-2 border-accent hover:bg-accent hover:text-white transition-all"
+          className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-accent hover:bg-accent hover:text-white transition-all"
           onClick={() => handleSwipe("up")}
         >
-          <Star className="w-8 h-8" />
+          <Star className="w-6 h-6 sm:w-8 sm:h-8" />
         </Button>
       </div>
 
       {/* Match Modal */}
       {showMatch && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in">
-          <div className="text-center animate-scale-in relative">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in p-4">
+          <div className="text-center animate-scale-in relative max-w-sm w-full">
             {/* Floating Hearts */}
             <div className="absolute inset-0 pointer-events-none overflow-visible">
               {[...Array(12)].map((_, i) => (
@@ -202,46 +202,46 @@ const Discover = () => {
             </div>
 
             {/* Pet Photos */}
-            <div className="flex justify-center items-center gap-4 mb-6 relative">
+            <div className="flex justify-center items-center gap-3 sm:gap-4 mb-4 sm:mb-6 relative">
               <div className="relative">
-                <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-primary glow-effect animate-pulse">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-4 border-primary glow-effect animate-pulse">
                   <img 
                     src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=200&q=80" 
                     alt="Your pet"
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <Heart className="absolute -bottom-1 -right-1 w-8 h-8 text-accent fill-accent animate-bounce" />
+                <Heart className="absolute -bottom-1 -right-1 w-6 h-6 sm:w-8 sm:h-8 text-accent fill-accent animate-bounce" />
               </div>
               
-              <div className="text-4xl animate-pulse">💕</div>
+              <div className="text-3xl sm:text-4xl animate-pulse">💕</div>
               
               <div className="relative">
-                <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-accent glow-effect animate-pulse">
+                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-4 border-accent glow-effect animate-pulse">
                   <img 
                     src={currentPet.images[0]} 
                     alt={currentPet.name}
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <Heart className="absolute -bottom-1 -left-1 w-8 h-8 text-primary fill-primary animate-bounce" style={{ animationDelay: '0.2s' }} />
+                <Heart className="absolute -bottom-1 -left-1 w-6 h-6 sm:w-8 sm:h-8 text-primary fill-primary animate-bounce" style={{ animationDelay: '0.2s' }} />
               </div>
             </div>
 
-            <h2 className="text-5xl font-bold text-gradient mb-4">It's a Match!</h2>
-            <p className="text-muted-foreground mb-8">
+            <h2 className="text-3xl sm:text-5xl font-bold text-gradient mb-2 sm:mb-4">It's a Match!</h2>
+            <p className="text-muted-foreground mb-6 sm:mb-8 text-sm sm:text-base">
               You and {currentPet.name} liked each other
             </p>
-            <div className="flex gap-4 justify-center">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
               <Button
                 variant="outline"
-                className="rounded-full px-8"
+                className="rounded-full px-6 sm:px-8"
                 onClick={() => setShowMatch(false)}
               >
                 Keep Swiping
               </Button>
               <Button
-                className="gradient-primary rounded-full px-8"
+                className="gradient-primary rounded-full px-6 sm:px-8"
                 onClick={() => navigate("/messages")}
               >
                 <MessageCircle className="w-4 h-4 mr-2" />

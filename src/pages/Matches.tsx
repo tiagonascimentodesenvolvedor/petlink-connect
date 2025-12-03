@@ -24,9 +24,9 @@ const mockMatches = [
 
 const Matches = () => {
   return (
-    <div className="min-h-screen bg-background pb-20">
-      <div className="p-6">
-        <h1 className="text-3xl font-bold mb-6 text-gradient">Matches</h1>
+    <div className="min-h-screen bg-background pb-24 sm:pb-20">
+      <div className="p-4 sm:p-6 pt-safe">
+        <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 text-gradient">Matches</h1>
 
         <div className="space-y-6">
           <div>
@@ -34,7 +34,7 @@ const Matches = () => {
               <Heart className="w-5 h-5 text-primary fill-primary" />
               New Matches
             </h2>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
               {mockMatches.map((match) => (
                 <div
                   key={match.id}
