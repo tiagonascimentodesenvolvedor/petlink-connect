@@ -24,7 +24,27 @@ const PetCard = ({ pet, onSwipe, isActive = true }: PetCardProps) => {
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [exitAnimation, setExitAnimation] = useState<{ x: number; y: number; rotation: number } | null>(null);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const cardRef = useRef<HTMLDivElement>(null);
+
+  const handleImageTap = (e: React.MouseEvent | React.TouchEvent) => {
+    if (!isActive || isDragging) return;
+    
+    const card = cardRef.current;
+    if (!card) return;
+    
+    const rect = card.getBoundingClientRect();
+    const clientX = 'touches' in e ? e.touches[0]?.clientX : e.clientX;
+    const tapX = clientX - rect.left;
+    const cardWidth = rect.width;
+    
+    // Tap on left third = previous, right third = next
+    if (tapX < cardWidth / 3) {
+      setCurrentImageIndex(prev => Math.max(0, prev - 1));
+    } else if (tapX > (cardWidth * 2) / 3) {
+      setCurrentImageIndex(prev => Math.min(pet.images.length - 1, prev + 1));
+    }
+  };
 
   const handleDragStart = (clientX: number, clientY: number) => {
     if (!isActive || exitAnimation) return;
@@ -113,15 +133,41 @@ const PetCard = ({ pet, onSwipe, isActive = true }: PetCardProps) => {
       onTouchMove={(e) => handleDragMove(e.touches[0].clientX, e.touches[0].clientY)}
       onTouchEnd={handleDragEnd}
     >
+      {/* Image Navigation Areas */}
+      <div 
+        className="absolute inset-0 z-10 flex"
+        onClick={handleImageTap}
+      >
+        <div className="w-1/3 h-full" />
+        <div className="w-1/3 h-full" />
+        <div className="w-1/3 h-full" />
+      </div>
+
       {/* Pet Image */}
       <img
-        src={pet.images[0]}
+        src={pet.images[currentImageIndex]}
         alt={pet.name}
-        className="w-full h-full object-cover"
+        className="w-full h-full object-cover transition-opacity duration-200"
       />
 
+      {/* Image Indicators */}
+      {pet.images.length > 1 && (
+        <div className="absolute top-3 left-0 right-0 flex justify-center gap-1.5 z-20 px-4">
+          {pet.images.map((_, index) => (
+            <div
+              key={index}
+              className={`h-1 flex-1 max-w-12 rounded-full transition-all duration-300 ${
+                index === currentImageIndex
+                  ? "bg-white"
+                  : "bg-white/40"
+              }`}
+            />
+          ))}
+        </div>
+      )}
+
       {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none"></div>
 
       {/* Like Indicator */}
       {showLikeIndicator && (
