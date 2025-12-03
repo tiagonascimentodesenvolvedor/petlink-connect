@@ -133,8 +133,8 @@ const Discover = () => {
       </div>
 
       {/* Pet Cards Stack */}
-      <div className="flex justify-center px-4 sm:px-6 mt-4 sm:mt-8">
-        <div className="w-full max-w-sm relative h-[60vh] sm:h-[500px]">
+      <div className="flex justify-center px-4 sm:px-6 ">
+        <div className="w-full max-w-sm sm:max-w-sm relative h-[60vh] sm:h-[500px]">
           {/* Render up to 3 cards in stack (reversed so current is on top) */}
           {mockPets
             .slice(currentIndex, currentIndex + 3)
