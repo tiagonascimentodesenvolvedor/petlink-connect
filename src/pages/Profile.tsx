@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import BottomNav from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Settings, Edit, MapPin } from "lucide-react";
+import { Edit, MapPin } from "lucide-react";
 
 const profileImages = [
   "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=800&q=80",
@@ -29,16 +28,8 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-24 sm:pb-20">
-      <div className="p-4 sm:p-6 pt-safe">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-4 sm:mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gradient">Perfil</h1>
-          <Button variant="ghost" size="icon" className="rounded-full">
-            <Settings className="w-6 h-6" />
-          </Button>
-        </div>
-
+    <div className="pb-24 sm:pb-20">
+      <div className="p-4 sm:p-6">
         {/* Profile Card */}
         <div className="bg-card rounded-2xl sm:rounded-3xl overflow-hidden card-elevated mb-4 sm:mb-6 animate-scale-in">
           <div 
@@ -138,8 +129,6 @@ const Profile = () => {
           ))}
         </div>
       </div>
-
-      <BottomNav />
     </div>
   );
 };

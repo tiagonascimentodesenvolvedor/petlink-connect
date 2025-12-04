@@ -1,10 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Heart, X, Star, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import confetti from "canvas-confetti";
 import PetCard from "@/components/PetCard";
-import BottomNav from "@/components/BottomNav";
 // Mock pet data
 const mockPets = [
   {
@@ -120,18 +119,7 @@ const Discover = () => {
   if (!currentPet) return null;
 
   return (
-    <div className="min-h-screen bg-background pb-24 sm:pb-20">
-      {/* Header */}
-      <div className="flex justify-center p-4 sm:p-6 pt-safe">
-        <h1 className="text-2xl sm:text-3xl font-bold text-gradient">PetMatch</h1>
-        <div className="animate-float text-primary">
-          <div className="relative">
-            <div className="absolute inset-0 blur-2xl opacity-50 rounded-full bg-primary"></div>
-            <Heart className="w-10 h-10 rounded-full bg-gradient-primary" strokeWidth={1.5} />
-          </div>
-        </div>
-      </div>
-
+    <div className="pb-24 sm:pb-20">
       {/* Pet Cards Stack */}
       <div className="flex justify-center px-4 sm:px-6 ">
         <div className="w-full max-w-sm sm:max-w-sm relative h-[60vh] sm:h-[500px]">
@@ -266,8 +254,6 @@ const Discover = () => {
           </div>
         </div>
       )}
-
-      <BottomNav />
     </div>
   );
 };
