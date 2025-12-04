@@ -1,4 +1,3 @@
-import BottomNav from "@/components/BottomNav";
 import { MessageCircle } from "lucide-react";
 
 const mockChats = [
@@ -22,9 +21,8 @@ const mockChats = [
 
 const Messages = () => {
   return (
-    <div className="min-h-screen bg-background pb-24 sm:pb-20">
-      <div className="p-4 sm:p-6 pt-safe">
-        <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 text-gradient">Mensagens</h1>
+    <div className="pb-24 sm:pb-20">
+      <div className="p-4 sm:p-6">
 
         <div className="space-y-4">
           {mockChats.map((chat) => (
@@ -68,8 +66,6 @@ const Messages = () => {
           )}
         </div>
       </div>
-
-      <BottomNav />
     </div>
   );
 };

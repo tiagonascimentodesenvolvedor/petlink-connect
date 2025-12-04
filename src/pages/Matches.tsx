@@ -1,4 +1,3 @@
-import BottomNav from "@/components/BottomNav";
 import { Heart } from "lucide-react";
 
 const mockMatches = [
@@ -24,9 +23,8 @@ const mockMatches = [
 
 const Matches = () => {
   return (
-    <div className="min-h-screen bg-background pb-24 sm:pb-20">
-      <div className="p-4 sm:p-6 pt-safe">
-        <h1 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 text-gradient">Matches</h1>
+    <div className="pb-24 sm:pb-20">
+      <div className="p-4 sm:p-6">
 
         <div className="space-y-6">
           <div>
@@ -58,8 +56,6 @@ const Matches = () => {
           </div>
         </div>
       </div>
-
-      <BottomNav />
     </div>
   );
 };
