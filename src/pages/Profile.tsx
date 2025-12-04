@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import BottomNav from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +13,7 @@ const profileImages = [
 ];
 
 const Profile = () => {
+  const navigate = useNavigate();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const handleImageTap = (e: React.MouseEvent) => {
@@ -67,7 +69,10 @@ const Profile = () => {
             <Button
               size="icon"
               className="absolute top-4 right-4 rounded-full bg-black/50 backdrop-blur-sm z-30"
-              onClick={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate("/profile/edit");
+              }}
             >
               <Edit className="w-4 h-4" />
             </Button>
