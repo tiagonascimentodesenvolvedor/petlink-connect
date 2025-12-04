@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Camera, X, Plus } from "lucide-react";
+import { ArrowLeft, X, Plus } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { ImageCropper } from "@/components/ImageCropper";
 
 const initialImages = [
   "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=800&q=80",
@@ -22,6 +23,7 @@ const availableInterests = [
 
 const EditProfile = () => {
   const navigate = useNavigate();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [images, setImages] = useState<string[]>(initialImages);
   const [name, setName] = useState("Charlie");
   const [age, setAge] = useState("3");
@@ -32,6 +34,11 @@ const EditProfile = () => {
   );
   const [interests, setInterests] = useState<string[]>(["Brincar", "Nadar", "Petiscos", "Buscar", "Caminhadas"]);
   const [lookingFor, setLookingFor] = useState("Amigos para Brincar");
+  
+  // Crop state
+  const [cropperOpen, setCropperOpen] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
 
   const handleRemoveImage = (index: number) => {
     if (images.length > 1) {
@@ -45,11 +52,76 @@ const EditProfile = () => {
     }
   };
 
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast({
+        title: "Arquivo inválido",
+        description: "Por favor, selecione uma imagem.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast({
+        title: "Arquivo muito grande",
+        description: "A imagem deve ter no máximo 10MB.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const result = e.target?.result as string;
+      setSelectedImage(result);
+      setEditingIndex(null);
+      setCropperOpen(true);
+    };
+    reader.readAsDataURL(file);
+    
+    // Reset input
+    event.target.value = "";
+  };
+
+  const handleImageClick = (index: number) => {
+    setSelectedImage(images[index]);
+    setEditingIndex(index);
+    setCropperOpen(true);
+  };
+
+  const handleCropComplete = (croppedImageUrl: string) => {
+    if (editingIndex !== null) {
+      // Editing existing image
+      setImages(images.map((img, i) => (i === editingIndex ? croppedImageUrl : img)));
+      toast({
+        title: "Foto atualizada",
+        description: "Sua foto foi ajustada com sucesso.",
+      });
+    } else {
+      // Adding new image
+      setImages([...images, croppedImageUrl]);
+      toast({
+        title: "Foto adicionada",
+        description: "Nova foto adicionada ao seu perfil.",
+      });
+    }
+    setSelectedImage(null);
+    setEditingIndex(null);
+  };
+
   const handleAddImage = () => {
-    toast({
-      title: "Em breve",
-      description: "Upload de fotos será habilitado em breve!",
-    });
+    if (images.length >= 6) {
+      toast({
+        title: "Limite atingido",
+        description: "Você pode ter no máximo 6 fotos.",
+      });
+      return;
+    }
+    fileInputRef.current?.click();
   };
 
   const toggleInterest = (interest: string) => {
@@ -89,6 +161,30 @@ const EditProfile = () => {
       </div>
 
       <div className="p-4 space-y-6">
+        {/* Hidden file input */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleFileSelect}
+          className="hidden"
+        />
+
+        {/* Image Cropper Dialog */}
+        {selectedImage && (
+          <ImageCropper
+            imageSrc={selectedImage}
+            isOpen={cropperOpen}
+            onClose={() => {
+              setCropperOpen(false);
+              setSelectedImage(null);
+              setEditingIndex(null);
+            }}
+            onCropComplete={handleCropComplete}
+            aspectRatio={1}
+          />
+        )}
+
         {/* Photos Section */}
         <div>
           <Label className="text-base font-semibold mb-3 block">Fotos</Label>
@@ -98,10 +194,14 @@ const EditProfile = () => {
                 <img
                   src={image}
                   alt={`Foto ${index + 1}`}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover cursor-pointer hover:opacity-90 transition-opacity"
+                  onClick={() => handleImageClick(index)}
                 />
                 <button
-                  onClick={() => handleRemoveImage(index)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRemoveImage(index);
+                  }}
                   className="absolute top-1 right-1 w-6 h-6 bg-black/60 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                 >
                   <X className="w-4 h-4 text-white" />
@@ -124,7 +224,7 @@ const EditProfile = () => {
             )}
           </div>
           <p className="text-xs text-muted-foreground mt-2">
-            Adicione até 6 fotos. A primeira será sua foto principal.
+            Adicione até 6 fotos. Toque em uma foto para ajustá-la.
           </p>
         </div>
 
