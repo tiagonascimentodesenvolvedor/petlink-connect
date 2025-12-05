@@ -1,7 +1,8 @@
-import { ArrowLeft, Bell, Shield, Globe, Moon, HelpCircle, LogOut, ChevronRight } from "lucide-react";
+import { ArrowLeft, Bell, Shield, Globe, Moon, HelpCircle, LogOut, ChevronRight, MapPin } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { Slider } from "@/components/ui/slider";
 import { useState } from "react";
 import { toast } from "@/hooks/use-toast";
 
@@ -9,8 +10,22 @@ const Settings = () => {
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState(true);
   const [darkMode, setDarkMode] = useState(true);
+  const [searchRadius, setSearchRadius] = useState(25);
 
   const settingsGroups = [
+    {
+      title: "Busca",
+      items: [
+        {
+          icon: MapPin,
+          label: "Raio de Busca",
+          description: `${searchRadius} km`,
+          type: "slider" as const,
+          value: searchRadius,
+          onChange: (value: number[]) => setSearchRadius(value[0]),
+        },
+      ],
+    },
     {
       title: "Preferências",
       items: [
@@ -110,6 +125,17 @@ const Settings = () => {
                       checked={item.value}
                       onCheckedChange={item.onChange}
                     />
+                  ) : item.type === "slider" ? (
+                    <div className="w-32">
+                      <Slider
+                        value={[item.value as number]}
+                        onValueChange={item.onChange as (value: number[]) => void}
+                        min={5}
+                        max={100}
+                        step={5}
+                        className="w-full"
+                      />
+                    </div>
                   ) : (
                     <ChevronRight className="w-5 h-5 text-muted-foreground" />
                   )}
