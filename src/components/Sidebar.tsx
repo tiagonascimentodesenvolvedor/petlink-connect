@@ -1,4 +1,4 @@
-import { Home, Heart, MessageCircle, User, Settings, X, PawPrint } from "lucide-react";
+import { Home, Heart, MessageCircle, User, Settings, X, PawPrint, UserCircle } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
@@ -16,6 +16,7 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
     { icon: Heart, path: "/matches", label: "Matches" },
     { icon: MessageCircle, path: "/messages", label: "Mensagens" },
     { icon: User, path: "/profile", label: "Perfil" },
+    { icon: UserCircle, path: "/account", label: "Conta" },
     { icon: Settings, path: "/settings", label: "Configurações" },
   ];
 
