@@ -1,4 +1,4 @@
-import { ArrowLeft, Bell, Shield, Globe, Moon, HelpCircle, LogOut, ChevronRight, MapPin } from "lucide-react";
+import { MapPin, ArrowLeft, Bell, Shield, Globe, Moon, HelpCircle, LogOut, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -8,9 +8,9 @@ import { toast } from "@/hooks/use-toast";
 
 const Settings = () => {
   const navigate = useNavigate();
+  const [searchRadius, setSearchRadius] = useState(25)
   const [notifications, setNotifications] = useState(true);
   const [darkMode, setDarkMode] = useState(true);
-  const [searchRadius, setSearchRadius] = useState(25);
 
   const settingsGroups = [
     {
@@ -19,7 +19,7 @@ const Settings = () => {
         {
           icon: MapPin,
           label: "Raio de Busca",
-          description: `${searchRadius} km`,
+          description: `Encontre pets em até ${searchRadius}km de distância`,
           type: "slider" as const,
           value: searchRadius,
           onChange: (value: number[]) => setSearchRadius(value[0]),
