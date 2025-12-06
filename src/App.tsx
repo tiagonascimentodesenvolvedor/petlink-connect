@@ -11,6 +11,7 @@ import Messages from "./pages/Messages";
 import Profile from "./pages/Profile";
 import EditProfile from "./pages/EditProfile";
 import Settings from "./pages/Settings";
+import Account from "./pages/Account";
 import NotFound from "./pages/NotFound";
 import AppLayout from "./components/AppLayout";
 
@@ -32,6 +33,7 @@ const App = () => (
           <Route path="/profile" element={<AppLayout><Profile /></AppLayout>} />
           <Route path="/profile/edit" element={<AppLayout showHeader={false}><EditProfile /></AppLayout>} />
           <Route path="/settings" element={<AppLayout showHeader={false}><Settings /></AppLayout>} />
+          <Route path="/account" element={<AppLayout showHeader={false}><Account /></AppLayout>} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
