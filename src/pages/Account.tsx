@@ -1,31 +1,75 @@
-import { ArrowLeft, Mail, Phone, Lock, Trash2, ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, Mail, Phone, Lock, Trash2, ChevronRight, CheckCircle2, AlertCircle, Send } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { Input } from "@/components/ui/input";
 
 const Account = () => {
   const navigate = useNavigate();
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [phoneVerified, setPhoneVerified] = useState(false);
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [showEmailDialog, setShowEmailDialog] = useState(false);
+  const [showPhoneDialog, setShowPhoneDialog] = useState(false);
+  const [showOtpDialog, setShowOtpDialog] = useState(false);
+  const [otpValue, setOtpValue] = useState("");
+  const [pendingPhone, setPendingPhone] = useState("");
 
-  const accountItems = [
-    {
-      icon: Mail,
-      label: "Email",
-      description: "usuario@email.com",
-      action: () => toast({ title: "Alterar email", description: "Funcionalidade em desenvolvimento" }),
-    },
-    {
-      icon: Phone,
-      label: "Telefone",
-      description: "Não cadastrado",
-      action: () => toast({ title: "Adicionar telefone", description: "Funcionalidade em desenvolvimento" }),
-    },
-    {
-      icon: Lock,
-      label: "Alterar Senha",
-      description: "Última alteração há 30 dias",
-      action: () => toast({ title: "Alterar senha", description: "Funcionalidade em desenvolvimento" }),
-    },
-  ];
+  const handleSendEmailVerification = () => {
+    toast({
+      title: "Email enviado!",
+      description: "Verifique sua caixa de entrada para confirmar seu email.",
+    });
+    setShowEmailDialog(false);
+    // Simulate verification after delay
+    setTimeout(() => {
+      setEmailVerified(true);
+      toast({
+        title: "Email verificado!",
+        description: "Seu email foi verificado com sucesso.",
+      });
+    }, 3000);
+  };
+
+  const handleSendSmsCode = () => {
+    if (!pendingPhone || pendingPhone.length < 10) {
+      toast({
+        title: "Número inválido",
+        description: "Por favor, insira um número de telefone válido.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setShowPhoneDialog(false);
+    setShowOtpDialog(true);
+    toast({
+      title: "Código enviado!",
+      description: `Um código SMS foi enviado para ${pendingPhone}.`,
+    });
+  };
+
+  const handleVerifyOtp = () => {
+    if (otpValue.length === 6) {
+      setPhoneNumber(pendingPhone);
+      setPhoneVerified(true);
+      setShowOtpDialog(false);
+      setOtpValue("");
+      setPendingPhone("");
+      toast({
+        title: "Telefone verificado!",
+        description: "Seu número de telefone foi verificado com sucesso.",
+      });
+    } else {
+      toast({
+        title: "Código inválido",
+        description: "Por favor, insira o código de 6 dígitos.",
+        variant: "destructive",
+      });
+    }
+  };
 
   const handleDeleteAccount = () => {
     toast({
@@ -52,24 +96,78 @@ const Account = () => {
         <div className="space-y-2">
           <h2 className="text-sm font-medium text-muted-foreground px-2">Informações da Conta</h2>
           <div className="bg-card rounded-2xl border border-border overflow-hidden">
-            {accountItems.map((item, index) => (
-              <button
-                key={item.label}
-                onClick={item.action}
-                className={`w-full flex items-center gap-4 p-4 hover:bg-muted/50 transition-colors ${
-                  index !== accountItems.length - 1 ? "border-b border-border" : ""
-                }`}
-              >
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                  <item.icon className="w-5 h-5 text-primary" />
+            {/* Email */}
+            <button
+              onClick={() => setShowEmailDialog(true)}
+              className="w-full flex items-center gap-4 p-4 hover:bg-muted/50 transition-colors border-b border-border"
+            >
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <Mail className="w-5 h-5 text-primary" />
+              </div>
+              <div className="flex-1 text-left">
+                <div className="flex items-center gap-2">
+                  <p className="font-medium">Email</p>
+                  {emailVerified ? (
+                    <span className="flex items-center gap-1 text-xs text-green-500 bg-green-500/10 px-2 py-0.5 rounded-full">
+                      <CheckCircle2 className="w-3 h-3" />
+                      Verificado
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1 text-xs text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-full">
+                      <AlertCircle className="w-3 h-3" />
+                      Não verificado
+                    </span>
+                  )}
                 </div>
-                <div className="flex-1 text-left">
-                  <p className="font-medium">{item.label}</p>
-                  <p className="text-sm text-muted-foreground">{item.description}</p>
+                <p className="text-sm text-muted-foreground">usuario@email.com</p>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground" />
+            </button>
+
+            {/* Phone */}
+            <button
+              onClick={() => setShowPhoneDialog(true)}
+              className="w-full flex items-center gap-4 p-4 hover:bg-muted/50 transition-colors border-b border-border"
+            >
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <Phone className="w-5 h-5 text-primary" />
+              </div>
+              <div className="flex-1 text-left">
+                <div className="flex items-center gap-2">
+                  <p className="font-medium">Telefone</p>
+                  {phoneVerified ? (
+                    <span className="flex items-center gap-1 text-xs text-green-500 bg-green-500/10 px-2 py-0.5 rounded-full">
+                      <CheckCircle2 className="w-3 h-3" />
+                      Verificado
+                    </span>
+                  ) : phoneNumber ? (
+                    <span className="flex items-center gap-1 text-xs text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-full">
+                      <AlertCircle className="w-3 h-3" />
+                      Não verificado
+                    </span>
+                  ) : null}
                 </div>
-                <ChevronRight className="w-5 h-5 text-muted-foreground" />
-              </button>
-            ))}
+                <p className="text-sm text-muted-foreground">
+                  {phoneNumber || "Não cadastrado"}
+                </p>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground" />
+            </button>
+
+            {/* Password */}
+            <button
+              onClick={() => toast({ title: "Alterar senha", description: "Funcionalidade em desenvolvimento" })}
+              className="w-full flex items-center gap-4 p-4 hover:bg-muted/50 transition-colors"
+            >
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <Lock className="w-5 h-5 text-primary" />
+              </div>
+              <div className="flex-1 text-left">
+                <p className="font-medium">Alterar Senha</p>
+                <p className="text-sm text-muted-foreground">Última alteração há 30 dias</p>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground" />
+            </button>
           </div>
         </div>
 
@@ -93,6 +191,99 @@ const Account = () => {
           </div>
         </div>
       </div>
+
+      {/* Email Verification Dialog */}
+      <Dialog open={showEmailDialog} onOpenChange={setShowEmailDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Verificar Email</DialogTitle>
+            <DialogDescription>
+              {emailVerified 
+                ? "Seu email já está verificado."
+                : "Enviaremos um link de verificação para o seu email."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
+              <Mail className="w-5 h-5 text-primary" />
+              <span className="text-sm">usuario@email.com</span>
+            </div>
+            {!emailVerified && (
+              <Button onClick={handleSendEmailVerification} className="w-full gap-2">
+                <Send className="w-4 h-4" />
+                Enviar Link de Verificação
+              </Button>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Phone Number Dialog */}
+      <Dialog open={showPhoneDialog} onOpenChange={setShowPhoneDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Adicionar Telefone</DialogTitle>
+            <DialogDescription>
+              Insira seu número de telefone para receber um código de verificação via SMS.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Número de Telefone</label>
+              <Input
+                type="tel"
+                placeholder="(11) 99999-9999"
+                value={pendingPhone}
+                onChange={(e) => setPendingPhone(e.target.value)}
+                className="text-lg"
+              />
+            </div>
+            <Button onClick={handleSendSmsCode} className="w-full gap-2">
+              <Send className="w-4 h-4" />
+              Enviar Código SMS
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* OTP Verification Dialog */}
+      <Dialog open={showOtpDialog} onOpenChange={setShowOtpDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Verificar Código</DialogTitle>
+            <DialogDescription>
+              Digite o código de 6 dígitos enviado para {pendingPhone}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-6">
+            <div className="flex justify-center">
+              <InputOTP
+                maxLength={6}
+                value={otpValue}
+                onChange={(value) => setOtpValue(value)}
+              >
+                <InputOTPGroup>
+                  <InputOTPSlot index={0} />
+                  <InputOTPSlot index={1} />
+                  <InputOTPSlot index={2} />
+                  <InputOTPSlot index={3} />
+                  <InputOTPSlot index={4} />
+                  <InputOTPSlot index={5} />
+                </InputOTPGroup>
+              </InputOTP>
+            </div>
+            <Button onClick={handleVerifyOtp} className="w-full">
+              Verificar
+            </Button>
+            <button
+              onClick={handleSendSmsCode}
+              className="w-full text-sm text-muted-foreground hover:text-primary transition-colors"
+            >
+              Reenviar código
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
