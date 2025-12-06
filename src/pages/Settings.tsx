@@ -10,7 +10,16 @@ const Settings = () => {
   const navigate = useNavigate();
   const [notifications, setNotifications] = useState(true);
   const [darkMode, setDarkMode] = useState(true);
-  const [searchRadius, setSearchRadius] = useState(25);
+  const [searchRadius, setSearchRadius] = useState(() => {
+    const saved = localStorage.getItem('petmatch-search-radius');
+    return saved ? parseInt(saved, 10) : 25;
+  });
+
+  const handleRadiusChange = (value: number[]) => {
+    const newRadius = value[0];
+    setSearchRadius(newRadius);
+    localStorage.setItem('petmatch-search-radius', newRadius.toString());
+  };
 
   const settingsGroups = [
     {
@@ -22,7 +31,7 @@ const Settings = () => {
           description: `${searchRadius} km`,
           type: "slider" as const,
           value: searchRadius,
-          onChange: (value: number[]) => setSearchRadius(value[0]),
+          onChange: handleRadiusChange,
         },
       ],
     },

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import confetti from "canvas-confetti";
 import PetCard from "@/components/PetCard";
-// Mock pet data
+// Mock pet data with numeric distance for filtering
 const mockPets = [
   {
     id: 1,
@@ -18,7 +18,7 @@ const mockPets = [
       "https://images.unsplash.com/photo-1612774412771-005ed8e861d2?w=800&q=80",
     ],
     interests: ["Brincar", "Nadar", "Petiscos"],
-    distance: "2 km de distância",
+    distanceKm: 2,
   },
   {
     id: 2,
@@ -32,7 +32,7 @@ const mockPets = [
       "https://images.unsplash.com/photo-1590419690008-905895e8fe0d?w=800&q=80",
     ],
     interests: ["Correr", "Neve", "Aventura"],
-    distance: "5 km de distância",
+    distanceKm: 5,
   },
   {
     id: 3,
@@ -46,7 +46,32 @@ const mockPets = [
       "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?w=800&q=80",
     ],
     interests: ["Carinho", "Sonecas", "Comida"],
-    distance: "1 km de distância",
+    distanceKm: 1,
+  },
+  {
+    id: 4,
+    name: "Thor",
+    age: 4,
+    breed: "Pastor Alemão",
+    owner: "Carlos",
+    images: [
+      "https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?w=800&q=80",
+      "https://images.unsplash.com/photo-1558788353-f76d92427f16?w=800&q=80",
+    ],
+    interests: ["Proteção", "Treino", "Corrida"],
+    distanceKm: 35,
+  },
+  {
+    id: 5,
+    name: "Mel",
+    age: 2,
+    breed: "Shih Tzu",
+    owner: "Ana",
+    images: [
+      "https://images.unsplash.com/photo-1586671267731-da2cf3ceeb80?w=800&q=80",
+    ],
+    interests: ["Colo", "Banho", "Passeio"],
+    distanceKm: 50,
   },
 ];
 
@@ -55,7 +80,13 @@ const Discover = () => {
   const [showMatch, setShowMatch] = useState(false);
   const navigate = useNavigate();
 
-  const currentPet = mockPets[currentIndex];
+  // Get search radius from localStorage
+  const searchRadius = parseInt(localStorage.getItem('petmatch-search-radius') || '25', 10);
+  
+  // Filter pets within the search radius
+  const filteredPets = mockPets.filter(pet => pet.distanceKm <= searchRadius);
+  
+  const currentPet = filteredPets[currentIndex];
 
   const playMatchSound = () => {
     const audio = new Audio('/sounds/match-celebration.mp3');
@@ -109,14 +140,21 @@ const Discover = () => {
   };
 
   const nextCard = () => {
-    if (currentIndex < mockPets.length - 1) {
+    if (currentIndex < filteredPets.length - 1) {
       setCurrentIndex(currentIndex + 1);
     } else {
       setCurrentIndex(0); // Loop back for demo
     }
   };
 
-  if (!currentPet) return null;
+  if (!currentPet) {
+    return (
+      <div className="flex flex-col items-center justify-center h-[60vh] text-center px-4">
+        <p className="text-muted-foreground text-lg mb-2">Nenhum pet encontrado</p>
+        <p className="text-sm text-muted-foreground">Tente aumentar o raio de busca nas configurações</p>
+      </div>
+    );
+  }
 
   return (
     <div className="pb-24 sm:pb-20">
@@ -124,7 +162,7 @@ const Discover = () => {
       <div className="flex justify-center px-4 sm:px-6 ">
         <div className="w-full max-w-sm sm:max-w-sm relative h-[60vh] sm:h-[500px]">
           {/* Render up to 3 cards in stack (reversed so current is on top) */}
-          {mockPets
+          {filteredPets
             .slice(currentIndex, currentIndex + 3)
             .reverse()
             .map((pet, index, arr) => {
