@@ -8,9 +8,18 @@ import { toast } from "@/hooks/use-toast";
 
 const Settings = () => {
   const navigate = useNavigate();
-  const [searchRadius, setSearchRadius] = useState(25)
   const [notifications, setNotifications] = useState(true);
   const [darkMode, setDarkMode] = useState(true);
+  const [searchRadius, setSearchRadius] = useState(() => {
+    const saved = localStorage.getItem('petmatch-search-radius');
+    return saved ? parseInt(saved, 10) : 25;
+  });
+
+  const handleRadiusChange = (value: number[]) => {
+    const newRadius = value[0];
+    setSearchRadius(newRadius);
+    localStorage.setItem('petmatch-search-radius', newRadius.toString());
+  };
 
   const settingsGroups = [
     {
@@ -22,7 +31,7 @@ const Settings = () => {
           description: `Encontre pets em até ${searchRadius}km de distância`,
           type: "slider" as const,
           value: searchRadius,
-          onChange: (value: number[]) => setSearchRadius(value[0]),
+          onChange: handleRadiusChange,
         },
       ],
     },
