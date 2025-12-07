@@ -1,14 +1,17 @@
-import { useState } from "react";
-import { ArrowLeft, Mail, Phone, Lock, Trash2, ChevronRight, CheckCircle2, AlertCircle, Send, User } from "lucide-react";
+import { useState, useEffect } from "react";
+import { ArrowLeft, Mail, Phone, Lock, Trash2, ChevronRight, CheckCircle2, AlertCircle, Send, User, LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 
 const Account = () => {
   const navigate = useNavigate();
+  const { user, signOut } = useAuth();
   const [ownerName, setOwnerName] = useState("");
   const [emailVerified, setEmailVerified] = useState(false);
   const [phoneVerified, setPhoneVerified] = useState(false);
@@ -20,6 +23,30 @@ const Account = () => {
   const [otpValue, setOtpValue] = useState("");
   const [pendingPhone, setPendingPhone] = useState("");
   const [pendingName, setPendingName] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  // Fetch profile data
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (!user) return;
+      
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      
+      if (data) {
+        setOwnerName(data.owner_name || "");
+        setPhoneNumber(data.phone || "");
+        setEmailVerified(data.email_verified || false);
+        setPhoneVerified(data.phone_verified || false);
+      }
+      setLoading(false);
+    };
+    
+    fetchProfile();
+  }, [user]);
 
   const handleSendEmailVerification = () => {
     toast({
@@ -74,11 +101,53 @@ const Account = () => {
     }
   };
 
+  const handleSaveName = async () => {
+    if (!pendingName.trim()) {
+      toast({
+        title: "Nome inválido",
+        description: "Por favor, insira um nome válido.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!user) return;
+
+    const { error } = await supabase
+      .from("profiles")
+      .update({ owner_name: pendingName.trim() })
+      .eq("user_id", user.id);
+
+    if (error) {
+      toast({
+        title: "Erro",
+        description: "Não foi possível salvar o nome.",
+        variant: "destructive",
+      });
+    } else {
+      setOwnerName(pendingName.trim());
+      setShowNameDialog(false);
+      toast({
+        title: "Nome atualizado!",
+        description: "O nome do dono foi salvo com sucesso.",
+      });
+    }
+  };
+
   const handleDeleteAccount = () => {
     toast({
       title: "Excluir conta",
       description: "Esta ação não pode ser desfeita. Funcionalidade em desenvolvimento.",
       variant: "destructive",
+    });
+  };
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate("/auth");
+    toast({
+      title: "Logout realizado",
+      description: "Você foi desconectado com sucesso.",
     });
   };
 
@@ -113,7 +182,7 @@ const Account = () => {
               <div className="flex-1 text-left">
                 <p className="font-medium">Nome do Dono</p>
                 <p className="text-sm text-muted-foreground">
-                  {ownerName || "Não informado"}
+                  {loading ? "Carregando..." : ownerName || "Não informado"}
                 </p>
               </div>
               <ChevronRight className="w-5 h-5 text-muted-foreground" />
@@ -142,7 +211,7 @@ const Account = () => {
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-muted-foreground">usuario@email.com</p>
+                <p className="text-sm text-muted-foreground">{user?.email || "Não informado"}</p>
               </div>
               <ChevronRight className="w-5 h-5 text-muted-foreground" />
             </button>
@@ -194,6 +263,26 @@ const Account = () => {
           </div>
         </div>
 
+        {/* Logout */}
+        <div className="space-y-2">
+          <h2 className="text-sm font-medium text-muted-foreground px-2">Sessão</h2>
+          <div className="bg-card rounded-2xl border border-border overflow-hidden">
+            <button
+              onClick={handleLogout}
+              className="w-full flex items-center gap-4 p-4 hover:bg-muted/50 transition-colors"
+            >
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <LogOut className="w-5 h-5 text-primary" />
+              </div>
+              <div className="flex-1 text-left">
+                <p className="font-medium">Sair</p>
+                <p className="text-sm text-muted-foreground">Encerrar sessão atual</p>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground" />
+            </button>
+          </div>
+        </div>
+
         {/* Danger Zone */}
         <div className="space-y-2">
           <h2 className="text-sm font-medium text-muted-foreground px-2">Zona de Perigo</h2>
@@ -229,7 +318,7 @@ const Account = () => {
           <div className="space-y-4">
             <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
               <Mail className="w-5 h-5 text-primary" />
-              <span className="text-sm">usuario@email.com</span>
+              <span className="text-sm">{user?.email || "Não informado"}</span>
             </div>
             {!emailVerified && (
               <Button onClick={handleSendEmailVerification} className="w-full gap-2">
@@ -328,25 +417,7 @@ const Account = () => {
                 className="text-lg"
               />
             </div>
-            <Button 
-              onClick={() => {
-                if (pendingName.trim()) {
-                  setOwnerName(pendingName.trim());
-                  setShowNameDialog(false);
-                  toast({
-                    title: "Nome atualizado!",
-                    description: "O nome do dono foi salvo com sucesso.",
-                  });
-                } else {
-                  toast({
-                    title: "Nome inválido",
-                    description: "Por favor, insira um nome válido.",
-                    variant: "destructive",
-                  });
-                }
-              }} 
-              className="w-full"
-            >
+            <Button onClick={handleSaveName} className="w-full">
               Salvar
             </Button>
           </div>
