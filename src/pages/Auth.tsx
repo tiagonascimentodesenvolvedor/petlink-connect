@@ -1,17 +1,131 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Heart } from "lucide-react";
+import { Heart, Loader2 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "@/hooks/use-toast";
+import { z } from "zod";
+
+const emailSchema = z.string().email("E-mail inválido");
+const passwordSchema = z.string().min(6, "Senha deve ter pelo menos 6 caracteres");
+const nameSchema = z.string().min(2, "Nome deve ter pelo menos 2 caracteres");
 
 const Auth = () => {
   const [isSignUp, setIsSignUp] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [ownerName, setOwnerName] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const { user, signIn, signUp } = useAuth();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Redirect if already logged in
+  useEffect(() => {
+    if (user) {
+      navigate("/discover");
+    }
+  }, [user, navigate]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // For demo purposes, navigate directly to discover
-    navigate("/discover");
+    setIsLoading(true);
+
+    try {
+      // Validate email
+      const emailResult = emailSchema.safeParse(email);
+      if (!emailResult.success) {
+        toast({
+          title: "Erro de validação",
+          description: emailResult.error.errors[0].message,
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      // Validate password
+      const passwordResult = passwordSchema.safeParse(password);
+      if (!passwordResult.success) {
+        toast({
+          title: "Erro de validação",
+          description: passwordResult.error.errors[0].message,
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      if (isSignUp) {
+        // Validate name
+        const nameResult = nameSchema.safeParse(ownerName);
+        if (!nameResult.success) {
+          toast({
+            title: "Erro de validação",
+            description: nameResult.error.errors[0].message,
+            variant: "destructive",
+          });
+          setIsLoading(false);
+          return;
+        }
+
+        // Validate confirm password
+        if (password !== confirmPassword) {
+          toast({
+            title: "Erro de validação",
+            description: "As senhas não coincidem",
+            variant: "destructive",
+          });
+          setIsLoading(false);
+          return;
+        }
+
+        const { error } = await signUp(email, password, ownerName);
+        
+        if (error) {
+          let message = "Erro ao criar conta";
+          if (error.message.includes("already registered")) {
+            message = "Este e-mail já está cadastrado";
+          }
+          toast({
+            title: "Erro",
+            description: message,
+            variant: "destructive",
+          });
+        } else {
+          toast({
+            title: "Conta criada!",
+            description: "Bem-vindo ao PetMatch!",
+          });
+          navigate("/discover");
+        }
+      } else {
+        const { error } = await signIn(email, password);
+        
+        if (error) {
+          let message = "Erro ao fazer login";
+          if (error.message.includes("Invalid login credentials")) {
+            message = "E-mail ou senha incorretos";
+          }
+          toast({
+            title: "Erro",
+            description: message,
+            variant: "destructive",
+          });
+        } else {
+          navigate("/discover");
+        }
+      }
+    } catch (error) {
+      toast({
+        title: "Erro",
+        description: "Ocorreu um erro inesperado",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -40,9 +154,12 @@ const Auth = () => {
               <div>
                 <Input
                   type="text"
-                  placeholder="Nome"
+                  placeholder="Seu Nome"
+                  value={ownerName}
+                  onChange={(e) => setOwnerName(e.target.value)}
                   className="bg-background border-border rounded-xl py-6"
                   required
+                  disabled={isLoading}
                 />
               </div>
             )}
@@ -51,8 +168,11 @@ const Auth = () => {
               <Input
                 type="email"
                 placeholder="E-mail"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="bg-background border-border rounded-xl py-6"
                 required
+                disabled={isLoading}
               />
             </div>
 
@@ -60,8 +180,11 @@ const Auth = () => {
               <Input
                 type="password"
                 placeholder="Senha"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="bg-background border-border rounded-xl py-6"
                 required
+                disabled={isLoading}
               />
             </div>
 
@@ -70,48 +193,35 @@ const Auth = () => {
                 <Input
                   type="password"
                   placeholder="Confirmar Senha"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                   className="bg-background border-border rounded-xl py-6"
                   required
+                  disabled={isLoading}
                 />
               </div>
             )}
 
             <Button
               type="submit"
+              disabled={isLoading}
               className="w-full gradient-primary text-white font-semibold py-6 rounded-xl glow-effect hover:scale-105 transition-transform"
             >
-              {isSignUp ? "Cadastrar" : "Entrar"}
+              {isLoading ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : isSignUp ? (
+                "Cadastrar"
+              ) : (
+                "Entrar"
+              )}
             </Button>
           </form>
-
-          <div className="mt-6">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-border"></div>
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-4 bg-card text-muted-foreground">Ou continue com</span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3 mt-6">
-              {["Google", "Facebook", "Apple"].map((provider) => (
-                <Button
-                  key={provider}
-                  variant="outline"
-                  className="border-border hover:border-primary transition-colors rounded-xl py-6"
-                  onClick={() => navigate("/discover")}
-                >
-                  {provider}
-                </Button>
-              ))}
-            </div>
-          </div>
 
           <div className="mt-6 text-center">
             <button
               onClick={() => setIsSignUp(!isSignUp)}
               className="text-primary hover:text-primary-glow transition-colors"
+              disabled={isLoading}
             >
               {isSignUp
                 ? "Já tem uma conta? Entrar"
