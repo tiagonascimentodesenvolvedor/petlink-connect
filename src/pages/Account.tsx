@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Mail, Phone, Lock, Trash2, ChevronRight, CheckCircle2, AlertCircle, Send } from "lucide-react";
+import { ArrowLeft, Mail, Phone, Lock, Trash2, ChevronRight, CheckCircle2, AlertCircle, Send, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
@@ -9,14 +9,17 @@ import { Input } from "@/components/ui/input";
 
 const Account = () => {
   const navigate = useNavigate();
+  const [ownerName, setOwnerName] = useState("");
   const [emailVerified, setEmailVerified] = useState(false);
   const [phoneVerified, setPhoneVerified] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [showEmailDialog, setShowEmailDialog] = useState(false);
   const [showPhoneDialog, setShowPhoneDialog] = useState(false);
   const [showOtpDialog, setShowOtpDialog] = useState(false);
+  const [showNameDialog, setShowNameDialog] = useState(false);
   const [otpValue, setOtpValue] = useState("");
   const [pendingPhone, setPendingPhone] = useState("");
+  const [pendingName, setPendingName] = useState("");
 
   const handleSendEmailVerification = () => {
     toast({
@@ -96,6 +99,26 @@ const Account = () => {
         <div className="space-y-2">
           <h2 className="text-sm font-medium text-muted-foreground px-2">Informações da Conta</h2>
           <div className="bg-card rounded-2xl border border-border overflow-hidden">
+            {/* Owner Name */}
+            <button
+              onClick={() => {
+                setPendingName(ownerName);
+                setShowNameDialog(true);
+              }}
+              className="w-full flex items-center gap-4 p-4 hover:bg-muted/50 transition-colors border-b border-border"
+            >
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <User className="w-5 h-5 text-primary" />
+              </div>
+              <div className="flex-1 text-left">
+                <p className="font-medium">Nome do Dono</p>
+                <p className="text-sm text-muted-foreground">
+                  {ownerName || "Não informado"}
+                </p>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground" />
+            </button>
+
             {/* Email */}
             <button
               onClick={() => setShowEmailDialog(true)}
@@ -281,6 +304,51 @@ const Account = () => {
             >
               Reenviar código
             </button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Owner Name Dialog */}
+      <Dialog open={showNameDialog} onOpenChange={setShowNameDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Nome do Dono</DialogTitle>
+            <DialogDescription>
+              Informe o nome do dono do pet.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Nome Completo</label>
+              <Input
+                type="text"
+                placeholder="Digite seu nome"
+                value={pendingName}
+                onChange={(e) => setPendingName(e.target.value)}
+                className="text-lg"
+              />
+            </div>
+            <Button 
+              onClick={() => {
+                if (pendingName.trim()) {
+                  setOwnerName(pendingName.trim());
+                  setShowNameDialog(false);
+                  toast({
+                    title: "Nome atualizado!",
+                    description: "O nome do dono foi salvo com sucesso.",
+                  });
+                } else {
+                  toast({
+                    title: "Nome inválido",
+                    description: "Por favor, insira um nome válido.",
+                    variant: "destructive",
+                  });
+                }
+              }} 
+              className="w-full"
+            >
+              Salvar
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
