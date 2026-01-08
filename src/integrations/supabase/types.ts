@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      pets: {
+        Row: {
+          about: string | null
+          age: number | null
+          breed: string | null
+          created_at: string
+          gender: string | null
+          id: string
+          images: string[] | null
+          interests: string[] | null
+          location: string | null
+          looking_for: string | null
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          about?: string | null
+          age?: number | null
+          breed?: string | null
+          created_at?: string
+          gender?: string | null
+          id?: string
+          images?: string[] | null
+          interests?: string[] | null
+          location?: string | null
+          looking_for?: string | null
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          about?: string | null
+          age?: number | null
+          breed?: string | null
+          created_at?: string
+          gender?: string | null
+          id?: string
+          images?: string[] | null
+          interests?: string[] | null
+          location?: string | null
+          looking_for?: string | null
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
