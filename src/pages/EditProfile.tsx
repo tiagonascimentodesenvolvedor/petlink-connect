@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,13 +8,8 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, X, Plus } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { ImageCropper } from "@/components/ImageCropper";
-
-const initialImages = [
-  "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=800&q=80",
-  "https://images.unsplash.com/photo-1552053831-71594a27632d?w=800&q=80",
-  "https://images.unsplash.com/photo-1561037404-61cd46aa615b?w=800&q=80",
-  "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?w=800&q=80",
-];
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 
 const availableInterests = [
   "Brincar", "Nadar", "Petiscos", "Buscar", "Caminhadas", 
@@ -23,22 +18,68 @@ const availableInterests = [
 
 const EditProfile = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [images, setImages] = useState<string[]>(initialImages);
-  const [name, setName] = useState("Charlie");
-  const [age, setAge] = useState("3");
-  const [breed, setBreed] = useState("Golden Retriever");
-  const [location, setLocation] = useState("São Paulo, SP");
-  const [about, setAbout] = useState(
-    "Filhote amigável e cheio de energia que adora fazer novos amigos! Sempre pronto para aventuras e carinho na barriga."
-  );
-  const [interests, setInterests] = useState<string[]>(["Brincar", "Nadar", "Petiscos", "Buscar", "Caminhadas"]);
-  const [lookingFor, setLookingFor] = useState("Amigos para Brincar");
+  
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [petId, setPetId] = useState<string | null>(null);
+  
+  const [images, setImages] = useState<string[]>([]);
+  const [name, setName] = useState("");
+  const [age, setAge] = useState("");
+  const [breed, setBreed] = useState("");
+  const [gender, setGender] = useState("");
+  const [location, setLocation] = useState("");
+  const [about, setAbout] = useState("");
+  const [interests, setInterests] = useState<string[]>([]);
+  const [lookingFor, setLookingFor] = useState("");
   
   // Crop state
   const [cropperOpen, setCropperOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
+
+  // Load existing pet data
+  useEffect(() => {
+    const loadPetData = async () => {
+      if (!user) return;
+      
+      try {
+        const { data, error } = await supabase
+          .from("pets")
+          .select("*")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (data) {
+          setPetId(data.id);
+          setName(data.name || "");
+          setAge(data.age?.toString() || "");
+          setBreed(data.breed || "");
+          setGender(data.gender || "");
+          setLocation(data.location || "");
+          setAbout(data.about || "");
+          setInterests(data.interests || []);
+          setLookingFor(data.looking_for || "");
+          setImages(data.images || []);
+        }
+      } catch (error) {
+        console.error("Error loading pet data:", error);
+        toast({
+          title: "Erro ao carregar dados",
+          description: "Não foi possível carregar os dados do pet.",
+          variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadPetData();
+  }, [user]);
 
   const handleRemoveImage = (index: number) => {
     if (images.length > 1) {
@@ -137,13 +178,78 @@ const EditProfile = () => {
     }
   };
 
-  const handleSave = () => {
-    toast({
-      title: "Perfil atualizado!",
-      description: "Suas alterações foram salvas com sucesso.",
-    });
-    navigate("/profile");
+  const handleSave = async () => {
+    if (!user) return;
+    
+    if (!name.trim()) {
+      toast({
+        title: "Nome obrigatório",
+        description: "Por favor, informe o nome do pet.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      const petData = {
+        user_id: user.id,
+        name: name.trim(),
+        age: age ? parseInt(age) : null,
+        breed: breed.trim() || null,
+        gender: gender.trim() || null,
+        location: location.trim() || null,
+        about: about.trim() || null,
+        interests,
+        looking_for: lookingFor.trim() || null,
+        images,
+      };
+
+      if (petId) {
+        // Update existing pet
+        const { error } = await supabase
+          .from("pets")
+          .update(petData)
+          .eq("id", petId);
+
+        if (error) throw error;
+      } else {
+        // Create new pet
+        const { data, error } = await supabase
+          .from("pets")
+          .insert(petData)
+          .select()
+          .single();
+
+        if (error) throw error;
+        setPetId(data.id);
+      }
+
+      toast({
+        title: "Perfil salvo!",
+        description: "Os dados do pet foram salvos com sucesso.",
+      });
+      navigate("/profile");
+    } catch (error) {
+      console.error("Error saving pet:", error);
+      toast({
+        title: "Erro ao salvar",
+        description: "Não foi possível salvar os dados do pet.",
+        variant: "destructive",
+      });
+    } finally {
+      setSaving(false);
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background pb-8">
@@ -154,8 +260,13 @@ const EditProfile = () => {
             <ArrowLeft className="w-6 h-6" />
           </Button>
           <h1 className="text-lg font-semibold">Editar Perfil</h1>
-          <Button variant="ghost" className="text-primary font-semibold" onClick={handleSave}>
-            Salvar
+          <Button 
+            variant="ghost" 
+            className="text-primary font-semibold" 
+            onClick={handleSave}
+            disabled={saving}
+          >
+            {saving ? "Salvando..." : "Salvar"}
           </Button>
         </div>
       </div>
@@ -231,12 +342,13 @@ const EditProfile = () => {
         {/* Basic Info */}
         <div className="space-y-4">
           <div>
-            <Label htmlFor="name">Nome do Pet</Label>
+            <Label htmlFor="name">Nome do Pet *</Label>
             <Input
               id="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="mt-1.5"
+              placeholder="Nome do seu pet"
             />
           </div>
 
@@ -249,6 +361,7 @@ const EditProfile = () => {
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
                 className="mt-1.5"
+                placeholder="Ex: 3"
               />
             </div>
             <div>
@@ -258,18 +371,32 @@ const EditProfile = () => {
                 value={breed}
                 onChange={(e) => setBreed(e.target.value)}
                 className="mt-1.5"
+                placeholder="Ex: Golden Retriever"
               />
             </div>
           </div>
 
-          <div>
-            <Label htmlFor="location">Localização</Label>
-            <Input
-              id="location"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              className="mt-1.5"
-            />
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="gender">Gênero</Label>
+              <Input
+                id="gender"
+                value={gender}
+                onChange={(e) => setGender(e.target.value)}
+                className="mt-1.5"
+                placeholder="Ex: Macho, Fêmea"
+              />
+            </div>
+            <div>
+              <Label htmlFor="location">Localização</Label>
+              <Input
+                id="location"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                className="mt-1.5"
+                placeholder="Ex: São Paulo, SP"
+              />
+            </div>
           </div>
         </div>
 
@@ -282,6 +409,7 @@ const EditProfile = () => {
             onChange={(e) => setAbout(e.target.value)}
             className="mt-1.5 min-h-[100px]"
             maxLength={300}
+            placeholder="Conte um pouco sobre seu pet..."
           />
           <p className="text-xs text-muted-foreground mt-1 text-right">
             {about.length}/300
@@ -326,9 +454,10 @@ const EditProfile = () => {
         {/* Save Button */}
         <Button
           onClick={handleSave}
+          disabled={saving}
           className="w-full gradient-primary text-white border-0 h-12 text-base font-semibold"
         >
-          Salvar Alterações
+          {saving ? "Salvando..." : "Salvar Alterações"}
         </Button>
       </div>
     </div>
