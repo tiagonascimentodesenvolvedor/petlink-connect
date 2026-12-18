@@ -6,7 +6,7 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
-  signUp: (email: string, password: string, ownerName: string) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, ownerName: string) => Promise<{ error: Error | null; needsConfirmation?: boolean }>; 
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
@@ -19,29 +19,40 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Set up auth state listener FIRST
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        setLoading(false);
+    let active = true;
+    let version = 0;
+    const validateUser = async (nextSession: Session | null) => {
+      const current = ++version;
+      if (!nextSession) {
+        if (active) { setSession(null); setUser(null); setLoading(false); }
+        return;
       }
-    );
-
-    // THEN check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
+      try {
+        const { data, error } = await supabase.auth.getUser();
+        if (active && current === version) {
+          setSession(error ? null : nextSession);
+          setUser(error ? null : data.user);
+          setLoading(false);
+        }
+      } catch {
+        if (active && current === version) { setSession(null); setUser(null); setLoading(false); }
+      }
+    };
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      // Auth calls must run outside the listener's internal lock.
+      queueMicrotask(() => { if (active) void validateUser(nextSession); });
     });
-
-    return () => subscription.unsubscribe();
+    const initialVersion = version;
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (active && version === initialVersion) void validateUser(session);
+    }).catch(() => { if (active && version === initialVersion) setLoading(false); });
+    return () => { active = false; subscription.unsubscribe(); };
   }, []);
 
   const signUp = async (email: string, password: string, ownerName: string) => {
-    const redirectUrl = `${window.location.origin}/`;
+    const redirectUrl = window.location.origin;
     
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -52,7 +63,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       },
     });
     
-    return { error };
+    return { error, needsConfirmation: !data.session };
   };
 
   const signIn = async (email: string, password: string) => {
@@ -65,7 +76,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
   };
 
   return (

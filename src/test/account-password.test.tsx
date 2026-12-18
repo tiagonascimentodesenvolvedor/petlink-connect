@@ -1,0 +1,22 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import Account from "@/pages/Account";
+const mocks = vi.hoisted(() => ({ updateUser: vi.fn(), toast: vi.fn(), signOut: vi.fn() }));
+vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "tutor", email: "tutor@example.com", email_confirmed_at: "2026-12-18" }, signOut: mocks.signOut }) }));
+vi.mock("@/hooks/use-toast", () => ({ toast: mocks.toast }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { updateUser: mocks.updateUser }, from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }) } }));
+afterEach(cleanup);
+it("requires matching passwords and sends current password on signed-in change", async () => {
+  mocks.updateUser.mockResolvedValue({ error: null });
+  render(<MemoryRouter><Account /></MemoryRouter>);
+  fireEvent.click(screen.getByRole("button", { name: /Alterar Senha/ }));
+  fireEvent.change(screen.getByLabelText("Senha atual"), { target: { value: "antigasenha" } });
+  fireEvent.change(screen.getByLabelText("Nova senha", { exact: true }), { target: { value: "novasenha" } });
+  fireEvent.change(screen.getByLabelText("Confirmar nova senha"), { target: { value: "diferente" } });
+  fireEvent.click(screen.getByRole("button", { name: "Salvar nova senha" }));
+  expect(mocks.updateUser).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText("Confirmar nova senha"), { target: { value: "novasenha" } });
+  fireEvent.click(screen.getByRole("button", { name: "Salvar nova senha" }));
+  await waitFor(() => expect(mocks.updateUser).toHaveBeenCalledWith({ password: "novasenha", current_password: "antigasenha" }));
+  await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith(expect.objectContaining({ title: "Senha alterada!" })));
+});

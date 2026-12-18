@@ -13,7 +13,7 @@ const Account = () => {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const [ownerName, setOwnerName] = useState("");
-  const [emailVerified, setEmailVerified] = useState(false);
+  const emailVerified = !!user?.email_confirmed_at;
   const [phoneVerified, setPhoneVerified] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [showEmailDialog, setShowEmailDialog] = useState(false);
@@ -23,6 +23,11 @@ const Account = () => {
   const [otpValue, setOtpValue] = useState("");
   const [pendingPhone, setPendingPhone] = useState("");
   const [pendingName, setPendingName] = useState("");
+  const [showPasswordDialog, setShowPasswordDialog] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [savingPassword, setSavingPassword] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // Fetch profile data
@@ -39,8 +44,8 @@ const Account = () => {
       if (data) {
         setOwnerName(data.owner_name || "");
         setPhoneNumber(data.phone || "");
-        setEmailVerified(data.email_verified || false);
-        setPhoneVerified(data.phone_verified || false);
+
+        setPhoneVerified(!!user.phone_confirmed_at && user.phone === data.phone);
       }
       setLoading(false);
     };
@@ -48,57 +53,19 @@ const Account = () => {
     fetchProfile();
   }, [user]);
 
-  const handleSendEmailVerification = () => {
-    toast({
-      title: "Email enviado!",
-      description: "Verifique sua caixa de entrada para confirmar seu email.",
-    });
-    setShowEmailDialog(false);
-    // Simulate verification after delay
-    setTimeout(() => {
-      setEmailVerified(true);
-      toast({
-        title: "Email verificado!",
-        description: "Seu email foi verificado com sucesso.",
-      });
-    }, 3000);
+  const handleSendEmailVerification = async () => {
+    if (!user?.email) return;
+    const { error } = await supabase.auth.resend({ type: "signup", email: user.email, options: { emailRedirectTo: window.location.origin } });
+    toast({ title: error ? "Não foi possível enviar" : "Verifique seu e-mail", description: error ? "Tente novamente mais tarde." : "Abra o link recebido para confirmar seu e-mail.", variant: error ? "destructive" : "default" });
+    if (!error) setShowEmailDialog(false);
   };
 
   const handleSendSmsCode = () => {
-    if (!pendingPhone || pendingPhone.length < 10) {
-      toast({
-        title: "Número inválido",
-        description: "Por favor, insira um número de telefone válido.",
-        variant: "destructive",
-      });
-      return;
-    }
-    setShowPhoneDialog(false);
-    setShowOtpDialog(true);
-    toast({
-      title: "Código enviado!",
-      description: `Um código SMS foi enviado para ${pendingPhone}.`,
-    });
+    toast({ title: "Verificação por SMS indisponível", description: "É necessário configurar o envio de SMS em More → Users → Settings → Sign in methods → Phone. Nenhum código foi enviado." });
   };
 
   const handleVerifyOtp = () => {
-    if (otpValue.length === 6) {
-      setPhoneNumber(pendingPhone);
-      setPhoneVerified(true);
-      setShowOtpDialog(false);
-      setOtpValue("");
-      setPendingPhone("");
-      toast({
-        title: "Telefone verificado!",
-        description: "Seu número de telefone foi verificado com sucesso.",
-      });
-    } else {
-      toast({
-        title: "Código inválido",
-        description: "Por favor, insira o código de 6 dígitos.",
-        variant: "destructive",
-      });
-    }
+    toast({ title: "Verificação por SMS indisponível", description: "O telefone não foi verificado." });
   };
 
   const handleSaveName = async () => {
@@ -143,12 +110,26 @@ const Account = () => {
   };
 
   const handleLogout = async () => {
-    await signOut();
+    try { await signOut(); } catch { toast({ title: "Não foi possível sair", description: "Tente novamente.", variant: "destructive" }); return; }
     navigate("/auth");
     toast({
       title: "Logout realizado",
       description: "Você foi desconectado com sucesso.",
     });
+  };
+
+  const changePassword = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (newPassword.length < 6 || newPassword !== confirmNewPassword) {
+      toast({ title: "Senha inválida", description: "Use pelo menos 6 caracteres e confirme a mesma senha.", variant: "destructive" }); return;
+    }
+    setSavingPassword(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword, current_password: currentPassword });
+      toast({ title: error ? "Não foi possível alterar a senha" : "Senha alterada!", description: error ? "Confira a senha atual e tente novamente." : "Use a nova senha no próximo acesso.", variant: error ? "destructive" : "default" });
+      if (!error) { setShowPasswordDialog(false); setCurrentPassword(""); setNewPassword(""); setConfirmNewPassword(""); }
+    } catch { toast({ title: "Não foi possível alterar a senha", variant: "destructive" }); }
+    finally { setSavingPassword(false); }
   };
 
   return (
@@ -248,7 +229,7 @@ const Account = () => {
 
             {/* Password */}
             <button
-              onClick={() => toast({ title: "Alterar senha", description: "Funcionalidade em desenvolvimento" })}
+              onClick={() => setShowPasswordDialog(true)}
               className="w-full flex items-center gap-4 p-4 hover:bg-muted/50 transition-colors"
             >
               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
@@ -256,7 +237,7 @@ const Account = () => {
               </div>
               <div className="flex-1 text-left">
                 <p className="font-medium">Alterar Senha</p>
-                <p className="text-sm text-muted-foreground">Última alteração há 30 dias</p>
+                <p className="text-sm text-muted-foreground">Defina uma nova senha para sua conta</p>
               </div>
               <ChevronRight className="w-5 h-5 text-muted-foreground" />
             </button>
@@ -304,6 +285,17 @@ const Account = () => {
         </div>
       </div>
 
+      <Dialog open={showPasswordDialog} onOpenChange={setShowPasswordDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader><DialogTitle>Alterar senha</DialogTitle><DialogDescription>Informe a senha atual e escolha uma nova senha.</DialogDescription></DialogHeader>
+          <form onSubmit={changePassword} className="space-y-4">
+            <Input aria-label="Senha atual" placeholder="Senha atual" type="password" autoComplete="current-password" required value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} disabled={savingPassword} />
+            <Input aria-label="Nova senha" placeholder="Nova senha" type="password" autoComplete="new-password" required value={newPassword} onChange={e => setNewPassword(e.target.value)} disabled={savingPassword} />
+            <Input aria-label="Confirmar nova senha" placeholder="Confirmar nova senha" type="password" autoComplete="new-password" required value={confirmNewPassword} onChange={e => setConfirmNewPassword(e.target.value)} disabled={savingPassword} />
+            <Button className="w-full" disabled={savingPassword}>{savingPassword ? "Salvando..." : "Salvar nova senha"}</Button>
+          </form>
+        </DialogContent>
+      </Dialog>
       {/* Email Verification Dialog */}
       <Dialog open={showEmailDialog} onOpenChange={setShowEmailDialog}>
         <DialogContent className="sm:max-w-md">
